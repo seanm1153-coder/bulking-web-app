@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DataFile } from '../config'
 import { commitData, loadData, readToken, writeToken, type Parse } from './github'
 
@@ -22,25 +22,30 @@ export function useRepoFile<T>(token: string, file: DataFile, parse: Parse<T>) {
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [error, setError] = useState('')
   const [version, setVersion] = useState(0) // bump to load again
+  const saves = useRef(0) // finished so far
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
     let live = true
-    const load = () =>
+    const load = () => {
+      // A save that finished in the meantime is newer than what this read.
+      const before = saves.current
+      const stale = () => !live || saves.current !== before
       loadData(token, file, parse).then(
         (next) => {
-          if (!live) return
+          if (stale()) return
           setData(next)
           setStatus('ready')
           setError('')
         },
         (e: unknown) => {
-          if (!live) return
+          if (stale()) return
           setStatus('error')
           setError(e instanceof Error ? e.message : `Couldn’t load ${file}.`)
         },
       )
+    }
     load()
     window.addEventListener('focus', load)
     return () => {
@@ -54,7 +59,10 @@ export function useRepoFile<T>(token: string, file: DataFile, parse: Parse<T>) {
   const commit = useCallback(async (change: (data: T) => T, message: string, withToken = token) => {
     if (!withToken) throw new Error('Connect to GitHub first.')
     const next = await commitData(withToken, file, parse, change, message)
+    saves.current++
     setData(next)
+    setStatus('ready')
+    setError('')
     return next
   }, [token, file, parse])
 

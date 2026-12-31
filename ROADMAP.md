@@ -1,8 +1,8 @@
 # Roadmap
 
-Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so far: #11, #12, #15, #17, #18, #19 and #20. Everything stays food-only, about ideas rather than tracking, and in the sticker style. New recipes always follow [`public/data/preferences.json`](public/data/preferences.json).
+Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so far: #1, #11, #12, #15, #17, #18, #19 and #20. Everything stays food-only, about ideas rather than tracking, and in the sticker style. New recipes always follow [`public/data/preferences.json`](public/data/preferences.json).
 
-**Up next:** set up the Claude API (see [below](#claude-api)), then build #1, #5 and #7.
+**Up next:** #5 and #7. The Claude API is set up in the site (see [below](#claude-api)).
 
 ## The ideas
 
@@ -10,7 +10,7 @@ Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so 
 
 | # | Idea | What it does | Claude API? |
 | --- | --- | --- | --- |
-| 1 | **Cook me something** ⭐ | Pick a mood ("lazy", "spicy", "breakfast for dinner") and a time limit, and get a brand-new recipe that follows your tastes, as a sticker card. Save the ones you like into Ideas. | Yes |
+| 1 | **Cook me something** ⭐ ✅ | Pick a mood ("lazy", "spicy", "breakfast for dinner") and a time limit, and get a brand-new recipe that follows your tastes, as a sticker card. Save the ones you like into Ideas. | Yes |
 | 2 | **Fridge raid** | Type what's in the kitchen ("rice, eggs, cheddar, frozen chicken") and get the biggest meal you can make from it. | Yes. A simpler version without it could match what you have against existing ideas and boosters, but couldn't invent dishes. |
 | 3 | **Bulk-ify any recipe** | Paste any recipe and get it back bigger: boosters added, portions scaled up, anything on the Never list taken out. | Yes |
 | 4 | **Fresh every Monday** | A weekly automatic job writes a new idea and features it at the top of the site. | Yes (a GitHub Action with the key stored as a repo secret) |
@@ -65,31 +65,31 @@ Ideas #1–5 need the Claude API so the site can write recipes by itself. Recipe
 
 ### Cost estimates
 
-Per recipe, at about 2,000 tokens in and 2,500 out. Prices are per million tokens, in and out.
+Per recipe, at about 3,000 tokens in and 3,000 out. That's a guess until some real ones have been cooked; the site shows what each one cost. Prices are per million tokens, in and out.
 
 | Model | Price (in / out) | Per recipe | Recipes per $5 |
 | --- | --- | --- | --- |
-| Claude Opus 5.5 | $4 / $20 | ~5¢ | ~100 |
-| Claude Sonnet 5.5 | $2 / $10 | ~2.5¢ | ~200 |
-| Claude Haiku 5.5 | $0.10 / $0.50 | ~0.15¢ | ~3,000 |
+| Claude Opus 5.6 | $4 / $20 | ~7¢ | ~70 |
+| Claude Sonnet 5.6 | $2 / $10 | ~3.5¢ | ~140 |
+| Claude Haiku 5.5 | $0.10 / $0.50 | ~0.2¢ | ~2,800 |
 
 Per month, counting new recipes (#1–3), video cards (#5) and the Monday recipe (#4):
 
-| Usage | Roughly | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| Usage | Roughly | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
 | --- | --- | --- | --- | --- |
-| Light | 10 new recipes, 5 videos | ~$1 | ~50¢ | ~3¢ |
-| Regular | 40 new recipes, 20 videos | ~$3.50 | ~$1.80 | ~10¢ |
-| Heavy | 150 new recipes, 60 videos | ~$12 | ~$6 | ~35¢ |
+| Light | 10 new recipes, 5 videos | ~$1.10 | ~55¢ | ~3¢ |
+| Regular | 40 new recipes, 20 videos | ~$4.50 | ~$2.20 | ~11¢ |
+| Heavy | 150 new recipes, 60 videos | ~$15 | ~$8 | ~38¢ |
 
-Each "give me another one" counts as a new recipe. Expect **$1–4 a month**. The Console shows the real number after a week or two. Prices are from October 2026.
+Each "give me another one" counts as a new recipe. Expect **$1–5 a month**. The Console shows the real number after a week or two. Prices are from December 2026.
 
 ### Which model
 
 Each request names its model, and you're billed at that model's rate. The plan:
 
-1. **Defaults per feature:** Opus 5.5 for writing new recipes (#1–4), where the extra smarts show, and Haiku 5.5 for pulling recipes out of videos (#5), which is mostly transcription.
-2. **A model picker in Setup** ("Recipe writer: Opus / Sonnet / Haiku", with the rough cost per recipe beside each), so you can switch any time.
+1. **Defaults per feature:** Opus 5.6 for writing new recipes (#1–4), where the extra smarts show, and Haiku 5.5 for pulling recipes out of videos (#5), which is mostly transcription.
+2. **A model picker** next to the Cook it up button (Opus / Sonnet / Haiku, with the rough cost per recipe beside each), so you can switch any time. ✅
 
 ### How the key is kept
 
-Like the GitHub key, the Anthropic API key would be pasted into the site once per browser and stored only in that browser. It never goes into the site's code or the repo. The Monday job (#4) would use a GitHub repo secret instead. Anyone with the key could spend the credits, which is the reason for the spend limit.
+Like the GitHub key, the Anthropic API key is pasted into the site once per browser and stored only in that browser. It never goes into the site's code or the repo. The Monday job (#4) would use a GitHub repo secret instead. Anyone with the key could spend the credits, which is the reason for the spend limit.

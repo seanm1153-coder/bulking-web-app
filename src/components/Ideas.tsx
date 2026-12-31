@@ -15,12 +15,14 @@ const ORDERS: { id: Order; label: string }[] = [
 ]
 
 // `ideas` is already filtered by preferences and thumbs down; `hidden` says
-// what was left out. `liked` is the slugs with a thumbs up. With a calorie
-// goal, each card says what share of the day it is.
-export function Ideas({ ideas, hidden, liked, goals, onOpen }: {
+// what was left out. `liked` is the slugs with a thumbs up, `kept` the ones
+// from Cook me something. With a calorie goal, each card says what share of
+// the day it is.
+export function Ideas({ ideas, hidden, liked, kept, goals, onOpen }: {
   ideas: Idea[]
   hidden: { count: number; labels: string[]; down: number }
   liked: Set<string>
+  kept: Set<string>
   goals: Goals
   onOpen: (idea: Idea) => void
 }) {
@@ -71,7 +73,7 @@ export function Ideas({ ideas, hidden, liked, goals, onOpen }: {
         {shown.map((idea, n) => (
           // The open button stretches over the whole card (see .idea-open).
           <article key={idea.slug} className="idea-card" style={{ background: CARD_COLORS[n % CARD_COLORS.length] }}>
-            {liked.has(idea.slug) && <span className="liked-tag">👍 Liked</span>}
+            {liked.has(idea.slug) ? <span className="liked-tag">👍 Liked</span> : kept.has(idea.slug) && <span className="liked-tag">🍳 Yours</span>}
             <Sticker name={idea.sticker} palette={idea.palette} tilt={TILTS[n % TILTS.length]} />
             {idea.ahead && (
               <span className="keeps-tag">

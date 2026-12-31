@@ -32,6 +32,7 @@ export const PALETTE = {
   pickle: '#6FA03A', pickleBump: '#4C7A25',
   fry: '#FFD447', carton: '#FF5A36', noodle: '#E8B46A', noodleLine: '#B8642B', takeout: '#FFFFFF',
   dish: '#2B45E0',
+  pot: '#2B45E0', potInside: '#1F2F9E', stew: '#FF8A3D',
 }
 
 export type Role = keyof typeof PALETTE
@@ -329,6 +330,14 @@ export const STICKERS = {
     r(28, 70, 144, 32, 16, 'cheese'),
     c(58, 84, 8, 'sauce', {}, true), c(100, 92, 9, 'sauce', {}, true), c(142, 82, 8, 'sauce', {}, true),
     c(80, 78, 6, 'crust', {}, true), c(122, 90, 7, 'crust', {}, true),
+  ],
+  // An open pot of something good.
+  pot: [
+    r(2, 98, 34, 20, 10, 'pot'), r(164, 98, 34, 20, 10, 'pot'),
+    p('M22 84 H178 L172 154 Q170 180 144 180 H56 Q30 180 28 154 Z', 'pot'),
+    e(100, 84, 80, 20, 'potInside'),
+    e(100, 88, 62, 12, 'stew', {}, true),
+    line('M48 142 H152', 'cream', 5, '2 14'),
   ],
 } satisfies Record<string, Shape[]>
 

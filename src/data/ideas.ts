@@ -138,6 +138,7 @@ export interface Idea {
   steps: string[]
   boost: BoosterId[]
   source?: { name: string; url: string } // the recipe this one was adapted from
+  added?: string // YYYY-MM-DD, on recipes you kept from Cook me something
   clean: Clean
   ahead?: Ahead
 }

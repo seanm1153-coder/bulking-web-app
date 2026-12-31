@@ -1,6 +1,7 @@
 import { Sticker } from '../stickers/Sticker'
 
-// Feed me clean or dirty: a random idea from that end of the scale.
+// Feed me clean or dirty: a random idea from that end of the scale. Cook me
+// something goes to the recipe generator.
 export function Hero({ onIdea, onSave }: { onIdea: (mode: 'clean' | 'dirty') => void; onSave: () => void }) {
   return (
     <section className="hero" aria-labelledby="hero-h">
@@ -10,6 +11,7 @@ export function Hero({ onIdea, onSave }: { onIdea: (mode: 'clean' | 'dirty') => 
         <div className="hero-btns">
           <button type="button" className="btn btn-mint" onClick={() => onIdea('clean')}>🥦 Feed me clean</button>
           <button type="button" className="btn btn-tomato" onClick={() => onIdea('dirty')}>🍔 Feed me dirty</button>
+          <a className="btn btn-butter" href="#cook">🍳 Cook me something</a>
           <button type="button" className="btn btn-cream" onClick={onSave}>Save a link</button>
         </div>
       </div>

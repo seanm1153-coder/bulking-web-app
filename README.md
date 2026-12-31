@@ -5,6 +5,7 @@ A home base for eating more on purpose: big meal ideas, calorie boosters, your f
 ## What's on the page
 
 - **Ideas.** Thirty-one big meals (breakfasts, meals, shakes, snacks), each with a recipe. Open one to tap boosters onto it and watch the total climb. **Feed me clean** and **Feed me dirty** pick one at random from either end of the scale below.
+- **Cook me something.** Pick a kind of meal, a mood, a time limit, clean or dirty, or type what you have (or pick nothing), and Claude writes a brand-new recipe around your tastes and goals. It opens like any other recipe, slider and portions included. **Save to Ideas** keeps it with the rest, tagged 🍳 Yours; the last few you cooked stay in your browser until then. It needs [your own Claude API key](#the-claude-key).
 - **Clean or dirty.** Every idea sits on a five-step scale from Filthy to Clean, with a line on why. It's a judgment call, like the calories, scored on protein per calorie, whole vs. processed food, added sugar, fiber and plants, and where the fat comes from. In each recipe, a slider makes it cleaner or dirtier: the ingredients and steps swap in place (changes highlighted) and the calories and protein follow. Sort Ideas cleanest or dirtiest first.
 - **Daily goals.** Set your daily calories, protein, carbs and fat (**Goals** in the header, or **Your tastes**). Every recipe then shows what share of your day it covers, and cards show the calorie share.
 - **Build a day.** A sample day of 3–6 meals at real times (from when you get up and go to bed), with portions picked so it adds up to your daily goals. It shows what each meal needs to average, a running total under each one, the whole day against your goals, and what stands out (like fat running high). **Shuffle** for another day, **Keep** meals first, **Swap** one, nudge portions, or lean cleaner or dirtier. It's for getting a feel for your goals, not tracking: the day is remembered in your browser only.
@@ -25,6 +26,20 @@ Ideas for what to build next are in [`ROADMAP.md`](ROADMAP.md).
 [`public/data/preferences.json`](public/data/preferences.json) holds your tastes. Edit them from the **Your tastes** section (it saves the same way links do) or by hand. Each entry has a `kind` (`avoid`, `love` or `note`), a short `label`, and optionally a `detail` explaining it. `avoid` entries can list `terms`, the words that count as a match; otherwise the label is used. Matching is whole-word and catches plurals. `allow` lists phrases that are fine even though they contain a term, like `"lemon juice"` under Fruit. Thumbs on ideas are kept in the same file under `ratings`; a thumbs down can carry `reasons` and a `note`. Daily goals are under `goals` (`kcal`, `protein`, `carbs`, `fat`).
 
 `src/data/ideas.test.ts` checks every idea and booster against the Never list, so a recipe that breaks a preference fails the build.
+
+## Cook me something
+
+There's no server: the site calls Claude straight from your browser, on request only. Each request sends your tastes, your goals, the titles of the ideas you already have and what you asked for.
+
+Claude gives the protein, carbs and fat for each ingredient; the site adds them up and works out the calories, so the totals always match the ingredients. Before you see a recipe, the site checks every word of it against your Never list. If something is on it, or the recipe doesn't add up, Claude gets one more try, and you're told if that fails too.
+
+Recipes you save go in [`public/data/recipes.json`](public/data/recipes.json) through the GitHub access key, like links do, so anyone can see them on the published site. **Remove** in the recipe takes one out again.
+
+### The Claude key
+
+Make an API key in the [Claude Console](https://platform.claude.com/keys/api-keys), add a few dollars of credit and set a monthly spend limit. It's billed separately from a Claude.ai plan. Paste the key when the site asks. It's stored in that browser's `localStorage` and sent only to `api.anthropic.com`; **Forget it** removes it from the browser.
+
+Pick who writes the recipes next to the button. Claude Opus 5.6 is the default; Sonnet 5.6 and Haiku 5.5 cost less. The price beside each is a guess, and the real cost shows under each recipe. If a safety check on Opus or Sonnet declines a request, Anthropic's API passes it to another Claude model. Opus 5.6 needs a Console organization with 30-day data retention.
 
 ## Saving links
 
@@ -53,7 +68,7 @@ Every push to `main` runs [`scripts/enrich-links.mjs`](scripts/enrich-links.mjs)
 ```sh
 npm install
 npm run dev        # http://localhost:5173/
-npm test           # Vitest: link helpers, GitHub saving, the detail script
+npm test           # Vitest: recipes, link helpers, GitHub saving, the detail script
 npm run lint       # oxlint
 npm run build      # type-check and build to dist/
 node scripts/enrich-links.mjs   # fetch details for links in links.json
@@ -70,7 +85,7 @@ The build uses relative paths (`base: './'`), so it works at any `https://<user>
 | Path | What it is |
 | --- | --- |
 | `src/App.tsx` | Page shell, header, dialogs, and paste/drop/`?add=` handling. |
-| `src/components/` | Hero, Ideas, Boosters, Tastes, Library, the swipe quiz and the dialogs. |
+| `src/components/` | Hero, Cook me something, Ideas, Boosters, Tastes, Library, the swipe quiz and the dialogs. |
 | `src/stickers/shapes.ts` | Every sticker as simple shapes with named color roles. |
 | `src/stickers/Sticker.tsx` | Draws a sticker: white die-cut border, then ink outlines. |
 | `src/data/ideas.ts` | The meal ideas and boosters. Tested against your preferences. |
@@ -81,6 +96,9 @@ The build uses relative paths (`base: './'`), so it works at any `https://<user>
 | `src/lib/links.ts` | Link types, categories, URL cleanup, YouTube and display helpers. |
 | `src/lib/github.ts` | Reading and committing data files through the GitHub API. |
 | `src/lib/useRepoFile.ts` | Loads and commits one data file; shares the access key. |
+| `src/lib/cook.ts` | Cook me something: what Claude is asked, and turning its reply into a checked recipe. |
+| `src/lib/claude.ts` | The Claude key, the models and prices, and the request itself. |
+| `src/lib/recipes.ts` | Reading, adding and removing saved recipes. |
 | `src/lib/useLinks.ts` | Saved links on top of `useRepoFile`. |
 | `src/lib/preferences.ts` | Preference and rating types, and Never-list matching. |
 | `scripts/enrich-links.mjs` | Fetches link titles and thumbnails in the deploy workflow. |

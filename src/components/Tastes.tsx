@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { asPreference } from '../data/foods'
 import { hintDetail, tasteHints, type Hint } from '../data/hints'
+import type { Idea } from '../data/ideas'
 import { MACROS, type PrefKind, type Preference, type Rating } from '../lib/preferences'
 import type { PreferencesApi } from '../lib/usePreferences'
 import { Sticker } from '../stickers/Sticker'
@@ -38,8 +39,9 @@ const COLUMN_TITLE: Record<PrefKind, string> = { avoid: 'Never', love: 'Love', n
 // A rating's why, for the list: "Too sweet · “too much like dessert”".
 const whyOf = (r: Rating) => [...(r.reasons ?? []), r.note && `“${r.note}”`].filter(Boolean).join(' · ')
 
-export function Tastes({ prefs, token, setToken, onQuiz, onGoals }: {
+export function Tastes({ prefs, ideas, token, setToken, onQuiz, onGoals }: {
   prefs: PreferencesApi
+  ideas: Idea[] // every one, hidden or not, to look for patterns in
   token: string
   setToken: (token: string) => void
   onQuiz: () => void
@@ -50,7 +52,7 @@ export function Tastes({ prefs, token, setToken, onQuiz, onGoals }: {
   const [error, setError] = useState('')
   const [pending, setPending] = useState<((token: string) => void) | null>(null) // waiting on a GitHub key, then runs this
   const [skipped, setSkipped] = useState(readSkipped)
-  const hints = useMemo(() => tasteHints(prefs.ratings, prefs.prefs).filter((h) => !skipped.includes(h.key)), [prefs.ratings, prefs.prefs, skipped])
+  const hints = useMemo(() => tasteHints(prefs.ratings, prefs.prefs, ideas).filter((h) => !skipped.includes(h.key)), [prefs.ratings, prefs.prefs, ideas, skipped])
 
   async function run(key: string, action: () => Promise<unknown>) {
     setBusy(key)

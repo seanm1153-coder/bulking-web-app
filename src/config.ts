@@ -11,6 +11,7 @@ export const REPO = {
 export const DATA_FILES = {
   links: 'links.json',
   preferences: 'preferences.json',
+  recipes: 'recipes.json',
 } as const
 
 export type DataFile = (typeof DATA_FILES)[keyof typeof DATA_FILES]

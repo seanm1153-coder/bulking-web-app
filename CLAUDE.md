@@ -24,7 +24,10 @@ Run `npm run lint && npm test && npm run build` before committing. CI runs the s
 
 ## How it fits together
 
-- There's no backend. The site's data is JSON in `public/data/` (`links.json`, `preferences.json`). With a GitHub access key (kept in `localStorage` as `surplus:github-token`) the site reads and commits those files through the GitHub API (`src/lib/github.ts`, `src/lib/useRepoFile.ts`). Without a key it reads the published copies.
+- There's no backend. The site's data is JSON in `public/data/` (`links.json`, `preferences.json`, `recipes.json`). With a GitHub access key (kept in `localStorage` as `surplus:github-token`) the site reads and commits those files through the GitHub API (`src/lib/github.ts`, `src/lib/useRepoFile.ts`). Without a key it reads the published copies.
+- Cook me something (`src/components/Cook.tsx`, `src/lib/useCook.ts`) writes a new recipe with the Claude API, called straight from the browser with the user's own key, only when they press the button. `src/lib/cook.ts` builds the prompt from `preferences.json` and turns the reply into an `Idea`; `src/lib/claude.ts` makes the request. The SDK is loaded only when it's used.
+- Claude's reply is never trusted: `toRecipe` adds up the macros itself, checks all the text against the Never list and drops slider notches that don't work. A recipe with a problem goes back once, then fails with a message. Keep those checks when changing the prompt. Tests use a stand-in for the network, so they never call Claude or cost anything.
+- Recipes the user keeps are in `recipes.json`, in the same shape as `IDEAS` plus `added`, and are shown before them. The last few cooked, kept or not, are in `localStorage` (`surplus:cooked`). `parseRecipes` skips entries it can't read. Don't add a test that fails on what's in `recipes.json`: it would block the deploy that publishes a save.
 - The site hides ideas and boosters whose text matches an `avoid` preference (`src/lib/preferences.ts`), and ideas rated down.
 - The swipe quiz, the "what did you love about it?" chips after a thumbs up and the Never picks in the thumbs-down form all use the foods in `src/data/foods.ts`. A Never picked there gets that food's `terms`.
 - The thumbs-down reasons are `REASONS` in `src/lib/preferences.ts`. `src/data/hints.ts` turns patterns across ratings into suggested Never, Love and note entries in Your tastes. The user adds them; nothing is added automatically.
@@ -43,4 +46,5 @@ Run `npm run lint && npm test && npm run build` before committing. CI runs the s
 - Recipes can be scaled ½× to 2× (`src/data/portion.ts`), which rewrites the amounts in ingredient lines. Write amounts it can find: digits or fractions before the unit ("1 scoop whey", not "a scoop of whey"), "One"/"Two" only at the start of a line, and sizes hyphenated ("15-oz can", "12-inch") so they're left alone. `src/data/portion.test.ts` checks every line reads right at every portion.
 - An idea's `ahead` says how to make it ahead (see `Ahead` in `src/data/ideas.ts`). Keep storage times conservative: cooked food 3–4 days in the fridge and at most 3 months frozen. Put anything that goes soggy or doesn't freeze well (avocado, sour cream, salsa, fried eggs, crunchy toppings) under `fresh`.
 - Never commit an access key. Don't add code that sends the key anywhere except `api.github.com`.
-- `links.json` and `preferences.json` are user data. Changes to their shape must keep old entries loading.
+- The Claude API key is kept in `localStorage` (`surplus:anthropic-key`) and goes only to `api.anthropic.com`. The same rule holds: never in the code, the repo, a log or anywhere else.
+- `links.json`, `preferences.json` and `recipes.json` are user data. Changes to their shape must keep old entries loading.

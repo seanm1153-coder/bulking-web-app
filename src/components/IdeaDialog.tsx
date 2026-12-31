@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { foodsIn, type Food } from '../data/foods'
 import { CLEAN_LEVELS, IDEA_CATEGORIES, ideaText, KEEPS, tweakIdea, type Ahead, type Booster, type BoosterId, type Idea, type Line, type Tweaked } from '../data/ideas'
 import { formatAmount, portionLabel, PORTIONS, scaleLine } from '../data/portion'
@@ -11,7 +11,7 @@ import { DayBars } from './DayBars'
 import { Modal } from './Modal'
 import { ThumbsDownForm } from './ThumbsDown'
 
-export function IdeaDialog({ idea, boosters: all, prefs, token, setToken, onClose, onAnother, anotherLabel = 'Another idea', onGoals, startPortion = 1 }: {
+export function IdeaDialog({ idea, boosters: all, prefs, token, setToken, onClose, onAnother, anotherLabel = 'Another idea', onGoals, startPortion = 1, canRate = true, footer }: {
   idea: Idea
   boosters: Booster[]
   prefs: PreferencesApi
@@ -22,6 +22,8 @@ export function IdeaDialog({ idea, boosters: all, prefs, token, setToken, onClos
   anotherLabel?: string
   onGoals: () => void
   startPortion?: number
+  canRate?: boolean // not until a new recipe is saved
+  footer?: ReactNode // stays in view along the bottom
 }) {
   const [picked, setPicked] = useState<BoosterId[]>([])
   const [notch, setNotch] = useState(0) // on the clean-or-dirty slider; 0 is as written
@@ -111,11 +113,12 @@ export function IdeaDialog({ idea, boosters: all, prefs, token, setToken, onClos
           </div>
         </div>
 
-        <Thumbs idea={idea} prefs={prefs} token={token} setToken={setToken} />
+        {canRate && <Thumbs idea={idea} prefs={prefs} token={token} setToken={setToken} />}
 
         <p className="fine">Calories and macros are rough estimates.</p>
         {onAnother && <button type="button" className="btn btn-tomato" onClick={onAnother}>{anotherLabel}</button>}
       </div>
+      {footer}
     </Modal>
   )
 }
