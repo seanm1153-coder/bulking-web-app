@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { fillDay, fitPortions, formatTime, fromClock, layoutFor, MEAL_COUNTS, SLOT_LABEL, slotTimes, swapSlot, toClock, totalsOf, type DaySlot, type Lean, type Totals } from '../data/day'
 import type { Idea } from '../data/ideas'
 import { formatAmount, portionLabel, PORTIONS } from '../data/portion'
+import { useApp } from '../lib/app'
+import { bulk } from '../lib/bulk'
 import { MACROS, type Goals } from '../lib/preferences'
+import { ideaHref } from '../lib/route'
 import { Sticker } from '../stickers/Sticker'
 import { DayBars } from './DayBars'
+import { Icon } from './Icon'
+import { Kcal } from './Kcal'
 
-const CARD_COLORS = ['var(--butter)', 'var(--pink)', 'var(--mint)', 'var(--sky)', 'var(--tomato)', 'var(--paper)']
 const TILTS = [-5, 4, -3, 6, -4, 3]
 const LEANS: { id: Lean; label: string }[] = [{ id: 'any', label: 'Any' }, { id: 'clean', label: 'Cleaner' }, { id: 'dirty', label: 'Dirtier' }]
 
@@ -63,16 +67,15 @@ function standouts(totals: Totals, goals: Goals): string[] {
   return notes.slice(0, 2)
 }
 
-// Build a day: a sample day of meals at real times that adds up to the daily
-// goals, to see what they look like on a plate. Shuffle for another; keep
-// the meals you like first.
-export function BuildDay({ ideas, goals, ready, onOpen, onGoals }: {
-  ideas: Idea[] // already filtered by tastes and thumbs
-  goals: Goals
-  ready: boolean // tastes and goals have loaded
-  onOpen: (idea: Idea, portion: number) => void
-  onGoals: () => void
-}) {
+const DAY_FULL = 3200 // kcal, where the day's total is at its fattest
+
+// A sample day of meals at real times that adds up to the daily goals, to see
+// what hitting them looks like. Each meal is as wide as its calories. Shuffle
+// for another day; keep the meals you like first.
+export function DayView() {
+  const { ideas, prefs, recipes, openGoals, setPlate } = useApp()
+  const { goals } = prefs
+  const ready = prefs.status !== 'loading' && recipes.status !== 'loading'
   const [saved] = useState(readSaved)
   const [meals, setMeals] = useState<number>(() => MEAL_COUNTS.find((n) => n === saved.meals) ?? 4)
   const [wake, setWake] = useState(isMinutes(saved.wake) ? saved.wake : 7 * 60)
@@ -88,7 +91,7 @@ export function BuildDay({ ideas, goals, ready, onOpen, onGoals }: {
   // Goals compared by value: the file reloads whenever the tab regains focus.
   const goalsKey = MACROS.map((m) => goals[m] ?? 0).join(',')
   const [checked, setChecked] = useState<{ ideas: Idea[]; goalsKey: string } | null>(null)
-  if (hasGoals && ideas.length && (checked?.ideas !== ideas || checked.goalsKey !== goalsKey)) {
+  if (ready && hasGoals && ideas.length && (checked?.ideas !== ideas || checked.goalsKey !== goalsKey)) {
     setChecked({ ideas, goalsKey })
     const there = (slot: DaySlot) => !!slot.slug && ideas.some((i) => i.slug === slot.slug)
     if (!slots.every(there)) {
@@ -128,97 +131,106 @@ export function BuildDay({ ideas, goals, ready, onOpen, onGoals }: {
   const soFar = kcalOf.map((_, i) => kcalOf.slice(0, i + 1).reduce((a, b) => a + b, 0))
 
   return (
-    <section className="section build-day" id="day" aria-labelledby="day-h">
-      <header className="section-head">
+    <div className="day">
+      <header className="day-head">
         <div>
-          <h2 id="day-h">Build a day</h2>
-          <p className="section-sub">What hitting your goals could look like, meal by meal and hour by hour. Shuffle for another day; keep the meals you like first.</p>
+          <h1>Build a day</h1>
+          <p className="lead">What hitting your goals could look like, meal by meal. Keep the ones you like, then shuffle the rest.</p>
+        </div>
+        <div className="day-setup">
+          <Choice label="Meals" options={MEAL_COUNTS.map((n) => ({ id: n, label: String(n) }))} value={meals} onPick={changeMeals} />
+          <Choice label="Lean" options={LEANS} value={lean} onPick={changeLean} />
+          <div className="day-times">
+            <label className="field">
+              <span>Up at</span>
+              <input type="time" value={toClock(wake)} onChange={(e) => { const m = fromClock(e.target.value); if (m !== null) setWake(m) }} />
+            </label>
+            <label className="field">
+              <span>Bed at</span>
+              <input type="time" value={toClock(bed)} onChange={(e) => { const m = fromClock(e.target.value); if (m !== null) setBed(m) }} />
+            </label>
+          </div>
+          <button type="button" className="btn btn-ink btn-big" disabled={!hasGoals} onClick={shuffle}><Icon name="spin" />Shuffle</button>
         </div>
       </header>
 
-      <div className="day-setup">
-        <div className="day-field">
-          <span id="day-meals">Meals</span>
-          <div className="pills" role="group" aria-labelledby="day-meals">
-            {MEAL_COUNTS.map((n) => (
-              <button key={n} type="button" className="pill" aria-pressed={meals === n} onClick={() => changeMeals(n)}>{n}</button>
-            ))}
-          </div>
-        </div>
-        <label className="day-field">
-          <span>Up at</span>
-          <input type="time" value={toClock(wake)} onChange={(e) => { const m = fromClock(e.target.value); if (m !== null) setWake(m) }} />
-        </label>
-        <label className="day-field">
-          <span>Bed at</span>
-          <input type="time" value={toClock(bed)} onChange={(e) => { const m = fromClock(e.target.value); if (m !== null) setBed(m) }} />
-        </label>
-        <div className="day-field">
-          <span id="day-lean">Lean</span>
-          <div className="pills" role="group" aria-labelledby="day-lean">
-            {LEANS.map((l) => (
-              <button key={l.id} type="button" className="pill" aria-pressed={lean === l.id} onClick={() => changeLean(l.id)}>{l.label}</button>
-            ))}
-          </div>
-        </div>
-        <button type="button" className="btn btn-tomato" disabled={!hasGoals} onClick={shuffle}>🎲 Shuffle</button>
-      </div>
-
       {!ready ? (
-        <p className="taste-empty">Loading…</p>
+        <p className="day-wait">Loading your goals…</p>
       ) : !hasGoals ? (
-        <div className="empty day-nogoals">
+        <div className="nothing day-none">
           <Sticker name="egg" tilt={-8} />
           <div>
-            <h3>Set your daily goals first</h3>
+            <h2>Set your daily goals first.</h2>
             <p>Then this builds a day of meals that adds up to them.</p>
-            <button type="button" className="btn btn-tomato" onClick={onGoals}>Set daily goals</button>
+            <button type="button" className="btn btn-ink btn-big" onClick={openGoals}>Set daily goals</button>
           </div>
         </div>
       ) : (
         <>
-          <p className="day-summary">
-            {goals.kcal && <>To eat <b>{goals.kcal.toLocaleString()} kcal</b>{goals.protein && <> and <b>{goals.protein} g protein</b></>} in {meals} meals, each one needs to average about <b>{(Math.round(goals.kcal / meals / 10) * 10).toLocaleString()} kcal</b>{goals.protein && <> and <b>{Math.round(goals.protein / meals)} g protein</b></>}. </>}
-            Meals from {formatTime(times[0])} to {formatTime(times.at(-1)!)}{gapHours > 0 && `, about every ${formatAmount(gapHours)} hours`}.
-          </p>
-
-          <ol className="day-timeline">
+          <ol className="meals">
             {slots.map((s, i) => {
               const idea = ideas.find((x) => x.slug === s.slug)
               const kcal = kcalOf[i]
               return (
-                <li key={i} className="day-slot" style={{ background: CARD_COLORS[i % CARD_COLORS.length] }}>
-                  <p className="slot-when"><b>{formatTime(times[i])}</b><span>{SLOT_LABEL[s.kind]}</span></p>
+                <li key={i} data-ground={idea?.ground ?? 'butter'} style={{ '--kcal': Math.max(kcal, 300), '--bulk': bulk(kcal) } as CSSProperties}>
+                  <p className="meal-when"><b>{formatTime(times[i])}</b> {SLOT_LABEL[s.kind]}</p>
                   {idea ? (
                     <>
-                      <Sticker name={idea.sticker} palette={idea.palette} tilt={TILTS[i % TILTS.length]} />
-                      <button type="button" className="slot-title" onClick={() => onOpen(idea, s.portion)}>{idea.title}</button>
-                      <div className="slot-portion" role="group" aria-label={`Portion of ${idea.title}`}>
-                        <button type="button" aria-label="Smaller portion" disabled={s.portion === PORTIONS[0]} onClick={() => step(i, -1)}>−</button>
-                        <span>{portionLabel(s.portion)}</span>
-                        <button type="button" aria-label="Bigger portion" disabled={s.portion === PORTIONS.at(-1)} onClick={() => step(i, 1)}>+</button>
+                      <a className="meal-food" href={ideaHref(idea.slug)} tabIndex={-1} aria-hidden="true" data-food={idea.slug} onClick={() => setPlate(idea.slug, { portion: s.portion })}>
+                        <Sticker key={idea.slug} name={idea.sticker} palette={idea.palette} tilt={TILTS[i % TILTS.length]} className="slap" />
+                      </a>
+                      <div className="meal-text">
+                        <Kcal value={kcal} />
+                        <a className="meal-title" href={ideaHref(idea.slug)} onClick={() => setPlate(idea.slug, { portion: s.portion })}>{idea.title}</a>
+                        <p>{Math.round(idea.protein * s.portion)} g protein</p>
+                        {goals.kcal && <p>{Math.round((soFar[i] / goals.kcal) * 100)}% of the day so far</p>}
                       </div>
-                      <p className="slot-stats"><b>{kcal.toLocaleString()}</b> kcal · {Math.round(idea.protein * s.portion)} g protein</p>
-                      <p className="slot-sofar">By then: {soFar[i].toLocaleString()} kcal{goals.kcal ? ` · ${Math.round((soFar[i] / goals.kcal) * 100)}%` : ''}</p>
-                      <div className="slot-actions">
-                        <button type="button" className="pill" onClick={() => setSlots(swapSlot(slots, i, ideas, goals, lean))}>↻ Swap</button>
-                        <button type="button" className="pill" aria-pressed={s.locked} onClick={() => update(i, { locked: !s.locked })}>{s.locked ? '🔒 Kept' : 'Keep'}</button>
+                      <div className="meal-btns">
+                        <div className="stepper" role="group" aria-label={`Portion of ${idea.title}`}>
+                          <button type="button" aria-label="Smaller portion" disabled={s.portion === PORTIONS[0]} onClick={() => step(i, -1)}><Icon name="minus" /></button>
+                          <span>{portionLabel(s.portion)}</span>
+                          <button type="button" aria-label="Bigger portion" disabled={s.portion === PORTIONS.at(-1)} onClick={() => step(i, 1)}><Icon name="plus" /></button>
+                        </div>
+                        <button type="button" className="chip" aria-label={`Swap ${idea.title} for something else`} onClick={() => setSlots(swapSlot(slots, i, ideas, goals, lean))}>Swap</button>
+                        <button type="button" className="chip" aria-pressed={s.locked} aria-label={`Keep ${idea.title} when shuffling`} onClick={() => update(i, { locked: !s.locked })}>{s.locked ? 'Kept' : 'Keep'}</button>
                       </div>
                     </>
                   ) : (
-                    <p className="slot-stats">Nothing fits here.</p>
+                    <p>Nothing fits here.</p>
                   )}
                 </li>
               )
             })}
           </ol>
 
-          <div className="day-bottom">
-            <DayBars totals={totals} goals={goals} onGoals={onGoals} title="The whole day" values className="day-total" />
-            {notes.length > 0 && <ul className="day-notes">{notes.map((note) => <li key={note}>{note}</li>)}</ul>}
-          </div>
+          <section className="day-sum" aria-labelledby="day-sum-h">
+            <div>
+              <h2 id="day-sum-h">The whole day</h2>
+              <Kcal value={totals.kcal} full={DAY_FULL} skinny={1200} />
+              <p>
+                {meals} meals from {formatTime(times[0])} to {formatTime(times.at(-1)!)}{gapHours > 0 && `, about every ${formatAmount(gapHours)} hours`}.
+                {goals.kcal && <> To hit your goal, each one has to average about <b>{(Math.round(goals.kcal / meals / 10) * 10).toLocaleString()} kcal</b>{goals.protein && <> and <b>{Math.round(goals.protein / meals)} g protein</b></>}.</>}
+              </p>
+            </div>
+            <div>
+              <DayBars totals={totals} title="Of your goals" amounts />
+              {notes.map((note) => <p key={note} className="day-note">{note}</p>)}
+              <p className="fine">Calories and macros are rough estimates.</p>
+            </div>
+          </section>
         </>
       )}
-    </section>
+    </div>
+  )
+}
+
+function Choice<T extends string | number>({ label, options, value, onPick }: { label: string; options: { id: T; label: string }[]; value: T; onPick: (id: T) => void }) {
+  return (
+    <fieldset className="field">
+      <legend>{label}</legend>
+      <div className="choices">
+        {options.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={value === o.id} onClick={() => onPick(o.id)}>{o.label}</button>)}
+      </div>
+    </fieldset>
   )
 }

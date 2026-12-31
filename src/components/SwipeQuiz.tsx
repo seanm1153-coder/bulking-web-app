@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { asPreference, quizDeck, type Food } from '../data/foods'
+import type { Ground } from '../data/ideas'
 import type { PreferencesApi } from '../lib/usePreferences'
 import { Sticker } from '../stickers/Sticker'
 import { ConnectForm } from './ConnectForm'
+import { Icon } from './Icon'
 import { Modal } from './Modal'
 
 type Choice = 'love' | 'avoid' | null // null: fine either way
 type Answer = { food: Food; choice: Choice }
 type Fling = { food: Food; dir: 'left' | 'right' | 'up'; dx: number; dy: number; n: number }
 
-const CARD_COLORS = ['var(--butter)', 'var(--pink)', 'var(--mint)', 'var(--sky)']
+const GROUNDS: Ground[] = ['butter', 'sky', 'mint', 'lilac', 'tomato', 'cobalt']
 const THRESHOLD = 110 // px of drag that counts as a swipe
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -110,7 +112,7 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
     }
   }
 
-  if (step === 'connect') {
+  if (!IN_ARTIFACT && step === 'connect') {
     return (
       // Its own dialog (see the key), so closing it goes back to the review.
       <Modal key="connect" label="Connect to GitHub" onClose={() => setStep('review')} className="link-modal">
@@ -123,10 +125,10 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
     return (
       <Modal key="quiz" label="Swipe quiz" onClose={onClose} className="quiz-modal">
         <div className="quiz-end">
-          <Sticker name="egg" tilt={-8} className="pop" />
+          <Sticker name="egg" tilt={-8} className="slap" />
           <h2>You’ve done them all</h2>
-          <p>Every food in the quiz is already in your tastes. Add more by hand in Your tastes.</p>
-          <button type="button" className="btn btn-tomato" onClick={onClose}>Close</button>
+          <p>Every food in the quiz is already in your tastes. You can add more by hand.</p>
+          <button type="button" className="btn btn-ink btn-big" onClick={onClose}>Close</button>
         </div>
       </Modal>
     )
@@ -156,14 +158,13 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
       <Modal key="quiz" label="Swipe quiz" onClose={onClose} className="quiz-modal">
         {step === 'saved' ? (
           <div className="quiz-end">
-            <Sticker name="shake" tilt={8} className="pop" />
+            <Sticker name="shake" tilt={8} className="slap" />
             <h2>Saved</h2>
             <p>Added {keep.length} to your tastes. Ideas with anything on the Never list are now hidden.</p>
-            <button type="button" className="btn btn-tomato" onClick={onClose}>Done</button>
+            <button type="button" className="btn btn-ink btn-big" onClick={onClose}>Done</button>
           </div>
         ) : (
           <div className="quiz-review">
-            <p className="kicker">Swipe quiz · {answers.length} of {deck.length}</p>
             <h2>{picked.length ? 'Here’s what you picked' : 'Nothing picked'}</h2>
             {picked.length ? (
               <>
@@ -174,13 +175,13 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
             ) : (
               <p className="quiz-sub">You said everything was fine. Nothing to save.</p>
             )}
-            {error && <p className="error" role="alert">{error}</p>}
+            {error && <p className="warn" role="alert">{error}</p>}
             <div className="quiz-actions">
-              {answers.length > 0 && <button type="button" className="btn btn-quiet" disabled={step === 'saving'} onClick={undo}>Back</button>}
+              {answers.length > 0 && <button type="button" className="btn btn-plain" disabled={step === 'saving'} onClick={undo}>Back</button>}
               {stopped && answers.length < deck.length && (
-                <button type="button" className="btn btn-quiet" disabled={step === 'saving'} onClick={() => setStopped(false)}>Keep swiping</button>
+                <button type="button" className="btn btn-plain" disabled={step === 'saving'} onClick={() => setStopped(false)}>Keep swiping</button>
               )}
-              <button type="button" className="btn btn-tomato" disabled={step === 'saving'} onClick={() => void save()}>
+              <button type="button" className="btn btn-ink btn-big" disabled={step === 'saving'} onClick={() => void save()}>
                 {step === 'saving' ? 'Saving…' : keep.length ? `Save ${keep.length} to your tastes` : 'Close'}
               </button>
             </div>
@@ -197,16 +198,17 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
   return (
     <Modal key="quiz" label="Swipe quiz" onClose={onClose} className="quiz-modal">
       <div className="quiz">
-        <p className="kicker">Swipe quiz · {answers.length + 1} of {deck.length}</p>
+        <div className="quiz-progress" role="progressbar" aria-label="Swipe quiz" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={answers.length}>
+          <span style={{ width: `${(answers.length / deck.length) * 100}%` }} />
+        </div>
         <h2>Love it or never?</h2>
-        <p className="quiz-sub">Swipe right if you love it, left if you never want it, up if it’s fine either way. Arrow keys work too.</p>
+        <p className="quiz-sub">Swipe right to love it, left for never, up if it’s fine either way. Arrow keys work too.</p>
 
         <div className="quiz-stack">
           {stack.map((food, i) => {
             const top = i === 0
             const n = answers.length + i
             const style = {
-              background: CARD_COLORS[n % CARD_COLORS.length],
               zIndex: 3 - i,
               ...(top
                 ? { transform: `translate(${d.dx}px, ${d.dy}px) rotate(${d.dx / 14}deg)` }
@@ -216,6 +218,7 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
               <div
                 key={food.id}
                 className={`quiz-card${top && drag ? ' is-dragging' : ''}`}
+                data-ground={GROUNDS[n % GROUNDS.length]}
                 style={style}
                 aria-hidden={!top}
                 {...(top ? { onPointerDown, onPointerMove, onPointerUp, onPointerCancel } : {})}
@@ -236,7 +239,8 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
             <div
               key={fling.n}
               className={`quiz-card quiz-fling fling-${fling.dir}`}
-              style={{ background: CARD_COLORS[fling.n % CARD_COLORS.length], '--x': `${fling.dx}px`, '--y': `${fling.dy}px`, '--r': `${fling.dx / 14}deg` } as CSSProperties}
+              data-ground={GROUNDS[fling.n % GROUNDS.length]}
+              style={{ '--x': `${fling.dx}px`, '--y': `${fling.dy}px`, '--r': `${fling.dx / 14}deg` } as CSSProperties}
               aria-hidden="true"
               onAnimationEnd={() => setFling(null)}
             >
@@ -248,17 +252,13 @@ export function SwipeQuiz({ prefs, token, setToken, onClose }: {
 
         <p className="visually-hidden" aria-live="polite">{current?.label}</p>
         <div className="quiz-btns">
-          <button type="button" className="btn quiz-btn quiz-btn-never" onClick={() => answer('avoid')}>
-            <span aria-hidden="true">✕</span> Never
-          </button>
-          <button type="button" className="btn btn-quiet" onClick={() => answer(null)}>Fine</button>
-          <button type="button" className="btn quiz-btn quiz-btn-love" onClick={() => answer('love')}>
-            <span aria-hidden="true">♥</span> Love
-          </button>
+          <button type="button" className="quiz-btn quiz-btn-never" onClick={() => answer('avoid')}><Icon name="close" />Never</button>
+          <button type="button" className="quiz-btn quiz-btn-fine" onClick={() => answer(null)}><Icon name="check" />Fine</button>
+          <button type="button" className="quiz-btn quiz-btn-love" onClick={() => answer('love')}><Icon name="heart" fill />Love</button>
         </div>
         <div className="quiz-foot">
-          <button type="button" className="link-btn" disabled={!answers.length} onClick={undo}>Undo</button>
-          {answers.length > 0 && <button type="button" className="link-btn" onClick={() => setStopped(true)}>Finish now</button>}
+          <button type="button" className="text-btn" disabled={!answers.length} onClick={undo}>Undo</button>
+          {answers.length > 0 && <button type="button" className="text-btn" onClick={() => setStopped(true)}>Finish now</button>}
         </div>
       </div>
     </Modal>

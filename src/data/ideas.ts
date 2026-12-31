@@ -12,6 +12,10 @@ export const IDEA_CATEGORIES: { id: IdeaCategory; label: string }[] = [
   { id: 'snacks', label: 'Snacks' },
 ]
 
+// The flat color an idea sits on: its tile, its page and its turn at the top.
+export const GROUNDS = ['butter', 'tomato', 'cobalt', 'mint', 'pink', 'sky', 'lilac'] as const
+export type Ground = (typeof GROUNDS)[number]
+
 export type BoosterId = 'pb' | 'milk' | 'oil' | 'avocado' | 'cheese' | 'granola' | 'butter' | 'honey' | 'nuts' | 'cream'
 
 // Where an idea sits between a dirty bulk (1) and a clean one (5). A judgment
@@ -128,6 +132,7 @@ export interface Idea {
   category: IdeaCategory
   sticker: StickerName
   palette?: Palette
+  ground: Ground
   kcal: number
   protein: number // grams, like carbs and fat
   carbs: number
@@ -180,9 +185,21 @@ export const ideaText = (i: Idea) =>
   ].join('\n')
 export const boosterText = (b: Booster) => [b.name, b.amount, b.tip].join('\n')
 
+// The idea a saved link was turned into, if there is one.
+export const ideaFrom = (url: string) => IDEAS.find((i) => i.source?.url === url)
+
+// A ground for a recipe that came without one: whichever its sticker already
+// sits on somewhere else, or one worked out from its name.
+export function groundFor(slug: string, sticker: StickerName): Ground {
+  const known = IDEAS.find((i) => i.sticker === sticker)
+  if (known) return known.ground
+  const sum = [...slug].reduce((n, c) => n + c.charCodeAt(0), 0)
+  return GROUNDS[sum % GROUNDS.length]
+}
+
 export const IDEAS: Idea[] = [
   {
-    slug: 'protein-pancakes', title: 'Protein pancake stack', category: 'breakfast', sticker: 'pancakes',
+    slug: 'protein-pancakes', title: 'Protein pancake stack', category: 'breakfast', sticker: 'pancakes', ground: 'cobalt',
     kcal: 1110, protein: 48, carbs: 142, fat: 41, time: '20 min',
     blurb: 'A diner-sized stack with whey in the batter, so it counts as a real meal.',
     ingredients: ['¾ cup pancake mix', '1 scoop vanilla whey', '1 cup whole milk', '1 egg', '1 tbsp butter', '3 tbsp maple syrup', '2 tbsp chocolate chips'],
@@ -229,7 +246,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'overnight-oats', title: 'Loaded overnight oats', category: 'breakfast', sticker: 'jar',
+    slug: 'overnight-oats', title: 'Loaded overnight oats', category: 'breakfast', sticker: 'jar', ground: 'cobalt',
     kcal: 960, protein: 50, carbs: 111, fat: 39, time: '5 min, then overnight',
     blurb: 'Make it before bed and breakfast is waiting in the fridge.',
     ingredients: ['1 cup rolled oats', '1 cup whole milk', '1 scoop whey', '2 tbsp peanut butter', '1 tbsp honey', '2 tbsp chocolate chips'],
@@ -270,7 +287,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'breakfast-burrito', title: 'Big breakfast burrito', category: 'breakfast', sticker: 'burrito',
+    slug: 'breakfast-burrito', title: 'Big breakfast burrito', category: 'breakfast', sticker: 'burrito', ground: 'lilac',
     kcal: 1030, protein: 47, carbs: 58, fat: 62, time: '15 min',
     blurb: 'Eggs, sausage, potatoes and cheese, rolled tight. Make a batch and freeze them.',
     ingredients: ['1 large flour tortilla', '3 eggs', '3 oz breakfast sausage', '½ cup hash browns', '¼ cup shredded cheddar', 'Salsa'],
@@ -316,7 +333,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'pb-honey-toast', title: 'Peanut butter honey toast', category: 'breakfast', sticker: 'toast',
+    slug: 'pb-honey-toast', title: 'Peanut butter honey toast', category: 'breakfast', sticker: 'toast', ground: 'sky',
     kcal: 770, protein: 23, carbs: 94, fat: 38, time: '5 min',
     blurb: 'Thick buttered toast, a lot of peanut butter, honey and flaky salt. Fast and hard to beat.',
     ingredients: ['2 thick slices sourdough', '1 tbsp butter', '3 tbsp peanut butter', '1 tbsp honey', 'Flaky salt'],
@@ -352,7 +369,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'bacon-egg-cheese', title: 'Bacon, egg and cheese', category: 'breakfast', sticker: 'sandwich',
+    slug: 'bacon-egg-cheese', title: 'Bacon, egg and cheese', category: 'breakfast', sticker: 'sandwich', ground: 'tomato',
     kcal: 650, protein: 35, carbs: 36, fat: 37, time: '10 min',
     blurb: 'The deli classic on a toasted brioche bun.',
     ingredients: ['1 brioche bun', '2 eggs', '3 strips bacon', '1 slice cheddar', 'Butter for the pan'],
@@ -397,7 +414,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'avocado-egg-toast', title: 'Avocado toast with four eggs', category: 'breakfast', sticker: 'toast',
+    slug: 'avocado-egg-toast', title: 'Avocado toast with four eggs', category: 'breakfast', sticker: 'toast', ground: 'pink',
     palette: { bread: '#C98A4B', pb: '#CDE88E', honey: '#E8352B' },
     kcal: 1020, protein: 46, carbs: 67, fat: 66, time: '10 min',
     blurb: 'Whole-grain toast, a whole avocado and four eggs, with a glass of milk on the side.',
@@ -433,7 +450,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'burrito-bowl', title: 'Chicken burrito bowl', category: 'meals', sticker: 'bowl',
+    slug: 'burrito-bowl', title: 'Chicken burrito bowl', category: 'meals', sticker: 'bowl', ground: 'butter',
     kcal: 1080, protein: 67, carbs: 103, fat: 46, time: '25 min',
     blurb: 'Rice, chicken thighs, beans, cheese and avocado. Easy to scale up for meal prep.',
     ingredients: ['1½ cups cooked rice', '6 oz chicken thigh', '½ cup black beans', '¼ cup shredded cheese', '½ avocado', '2 tbsp sour cream', 'Corn salsa'],
@@ -476,7 +493,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'spaghetti-meatballs', title: 'Spaghetti and meatballs', category: 'meals', sticker: 'pasta',
+    slug: 'spaghetti-meatballs', title: 'Spaghetti and meatballs', category: 'meals', sticker: 'pasta', ground: 'pink',
     kcal: 1030, protein: 53, carbs: 118, fat: 40, time: '30 min',
     blurb: 'A big plate that reheats well. Make a double batch for later in the week.',
     ingredients: ['4 oz dry spaghetti', '6 oz beef meatballs', '1 cup marinara', '2 tbsp parmesan', 'Fresh basil'],
@@ -519,7 +536,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'smash-burger', title: 'Double smash burger', category: 'meals', sticker: 'burger',
+    slug: 'smash-burger', title: 'Double smash burger', category: 'meals', sticker: 'burger', ground: 'butter',
     kcal: 880, protein: 44, carbs: 40, fat: 57, time: '20 min',
     blurb: 'Two thin crispy patties, melty cheese, raw onion and sauce.',
     ingredients: ['6 oz 80/20 ground beef, as two balls', '2 slices American cheese', '1 brioche bun', '1 tbsp burger sauce', 'Lettuce and thinly sliced onion'],
@@ -557,7 +574,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'animal-style-fries', title: 'Animal-style loaded fries', category: 'meals', sticker: 'fries',
+    slug: 'animal-style-fries', title: 'Animal-style loaded fries', category: 'meals', sticker: 'fries', ground: 'sky',
     kcal: 1450, protein: 55, carbs: 78, fat: 102, time: '35 min',
     blurb: 'Crispy fries buried under cheesy beef, sweet browned onions and a tangy burger sauce. A whole meal on one tray.',
     ingredients: ['1 large russet potato (about 300 g), cut into thin fries', '1 tbsp olive oil', '6 oz 80/20 ground beef', '2 slices American cheese', '¼ cup shredded cheddar', '1 onion, finely diced', '1 tbsp butter', '1 tsp brown sugar', '2 tsp balsamic vinegar', 'Smoked paprika, garlic powder and salt', 'Sauce: 2 tbsp mayo, 3 tbsp whole-milk Greek yogurt, 1 tbsp ketchup, 1 tsp yellow mustard, ½ tsp Worcestershire sauce, 1 tsp white vinegar, hot sauce to taste'],
@@ -587,7 +604,7 @@ export const IDEAS: Idea[] = [
     source: { name: 'Panacea Palm', url: 'https://www.youtube.com/shorts/1L2Ke_9VfnM' },
   },
   {
-    slug: 'pepperoni-pizza', title: 'Pepperoni pizza night', category: 'meals', sticker: 'pizza',
+    slug: 'pepperoni-pizza', title: 'Pepperoni pizza night', category: 'meals', sticker: 'pizza', ground: 'sky',
     kcal: 930, protein: 39, carbs: 100, fat: 41, time: '25 min',
     blurb: 'Three slices of a big pepperoni pie. Store-bought dough works fine.',
     ingredients: ['Pizza dough', '½ cup pizza sauce', '1½ cups mozzarella', '2 oz pepperoni', 'Olive oil'],
@@ -625,7 +642,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'chicken-alfredo', title: 'Chicken alfredo', category: 'meals', sticker: 'pasta',
+    slug: 'chicken-alfredo', title: 'Chicken alfredo', category: 'meals', sticker: 'pasta', ground: 'mint',
     palette: { sauce: '#FFF6DE', meatball: '#C7783A', pasta: '#FFE07A' },
     kcal: 950, protein: 65, carbs: 91, fat: 34, time: '25 min',
     blurb: 'Creamy, rich and easy to eat a lot of. Probably the best calorie-per-effort dinner there is.',
@@ -662,7 +679,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'chicken-pad-thai', title: 'Chicken pad thai', category: 'meals', sticker: 'noodles',
+    slug: 'chicken-pad-thai', title: 'Chicken pad thai', category: 'meals', sticker: 'noodles', ground: 'tomato',
     kcal: 1390, protein: 70, carbs: 143, fat: 64, time: '25 min, plus soaking',
     blurb: 'A takeout-sized plate of sweet, salty, spicy noodles with chicken, egg, tofu and a lot of peanuts.',
     ingredients: ['120 g dry pad thai rice noodles', '6 oz chicken thigh, sliced thin', '¼ tsp baking soda', '2 eggs', '2 oz firm or smoked tofu, cubed', '1 shallot, sliced', '1 cup bean sprouts', 'A small bunch of chives, cut long', '3 tbsp chopped roasted peanuts', '2 tbsp neutral oil', 'Chili flakes, as much as you like', 'Sauce: 1½ tbsp brown sugar, 1 tbsp fish sauce, 1 tbsp soy sauce, 1 tbsp rice vinegar, 1 tbsp lime juice, 2 tbsp water'],
@@ -694,7 +711,7 @@ export const IDEAS: Idea[] = [
     source: { name: 'Panacea Palm', url: 'https://www.youtube.com/shorts/UCoZdTQeeHA' },
   },
   {
-    slug: 'beef-rice-bowl', title: 'Ground beef and rice bowl', category: 'meals', sticker: 'bowl',
+    slug: 'beef-rice-bowl', title: 'Ground beef and rice bowl', category: 'meals', sticker: 'bowl', ground: 'cobalt',
     palette: { chicken: '#7A4128', avocado: '#5BC25A', bowl: '#FF5A36', corn: '#FFC21A' },
     kcal: 870, protein: 40, carbs: 87, fat: 38, time: '15 min',
     blurb: 'Sweet soy beef over rice with a fried egg. Fast enough for a weeknight.',
@@ -741,7 +758,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'beef-bean-burritos', title: 'Spicy beef and bean freezer burritos', category: 'meals', sticker: 'burrito',
+    slug: 'beef-bean-burritos', title: 'Spicy beef and bean freezer burritos', category: 'meals', sticker: 'burrito', ground: 'cobalt',
     palette: { chicken: '#7A4128', lettuce: '#E8352B', foil: '#FFD447' },
     kcal: 870, protein: 42, carbs: 85, fat: 43, time: '45 min',
     blurb: 'One afternoon, eight dinners. Each goes from the freezer to your hand in three minutes.',
@@ -782,7 +799,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'beef-chili', title: 'Big pot of beef chili', category: 'meals', sticker: 'bowl',
+    slug: 'beef-chili', title: 'Big pot of beef chili', category: 'meals', sticker: 'bowl', ground: 'lilac',
     palette: { rice: '#D8402B', chicken: '#7A4128', avocado: '#FFF6DE', corn: '#FFC72C', bowl: '#FFD447' },
     kcal: 950, protein: 49, carbs: 85, fat: 48, time: '1 hr',
     blurb: 'Spicy, beefy and better on day three. Freeze it in bags laid flat and it thaws fast.',
@@ -819,7 +836,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'baked-ziti', title: 'Baked ziti tray', category: 'meals', sticker: 'tray',
+    slug: 'baked-ziti', title: 'Baked ziti tray', category: 'meals', sticker: 'tray', ground: 'mint',
     kcal: 890, protein: 50, carbs: 72, fat: 43, time: '1 hr',
     blurb: 'Pasta, beef and ricotta under a lid of melted mozzarella. Cut it into six and freeze the squares.',
     ingredients: ['1 lb dry ziti or penne', '1 lb 80/20 ground beef', '1 onion, diced', 'One 24-oz jar marinara', '15 oz whole-milk ricotta', '1 egg', '½ cup grated parmesan', '3 cups shredded mozzarella', 'Salt, pepper and dried oregano'],
@@ -862,7 +879,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'bacon-mac-cheese', title: 'Bacon mac and cheese', category: 'meals', sticker: 'tray',
+    slug: 'bacon-mac-cheese', title: 'Bacon mac and cheese', category: 'meals', sticker: 'tray', ground: 'butter',
     palette: { dish: '#FF5A36', sauce: '#D45A3C' },
     kcal: 1030, protein: 49, carbs: 78, fat: 58, time: '45 min',
     blurb: 'Sharp cheddar sauce, a pound of bacon and a crunchy top. It freezes better than you’d think.',
@@ -902,7 +919,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'gochujang-chicken-bowl', title: 'Spicy gochujang chicken rice bowl', category: 'meals', sticker: 'bowl',
+    slug: 'gochujang-chicken-bowl', title: 'Spicy gochujang chicken rice bowl', category: 'meals', sticker: 'bowl', ground: 'pink',
     palette: { rice: '#EBD3A0', chicken: '#D8402B', corn: '#CDE88E', bowl: '#5BC25A' },
     kcal: 1060, protein: 64, carbs: 95, fat: 50, time: '25 min',
     blurb: 'Sticky, spicy chicken over brown rice with a whole avocado. Clean, and still over a thousand calories.',
@@ -941,7 +958,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'steak-potatoes', title: 'Steak, potatoes and green beans', category: 'meals', sticker: 'steak',
+    slug: 'steak-potatoes', title: 'Steak, potatoes and green beans', category: 'meals', sticker: 'steak', ground: 'mint',
     kcal: 1060, protein: 58, carbs: 88, fat: 53, time: '35 min',
     blurb: 'The classic clean bulk plate. Olive oil on the potatoes does the heavy lifting.',
     ingredients: ['8 oz sirloin steak', '1 lb baby potatoes, halved', '2 tbsp olive oil', 'A big handful of green beans', '2 cloves garlic, sliced', 'Salt, pepper and smoked paprika'],
@@ -970,7 +987,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'sheet-pan-chicken', title: 'Sheet-pan spicy chicken and sweet potatoes', category: 'meals', sticker: 'drumstick',
+    slug: 'sheet-pan-chicken', title: 'Sheet-pan spicy chicken and sweet potatoes', category: 'meals', sticker: 'drumstick', ground: 'sky',
     kcal: 1030, protein: 76, carbs: 83, fat: 47, time: '40 min',
     blurb: 'One tray, no babysitting. Spicy chicken thighs, sweet potato and broccoli, with a cool yogurt sauce.',
     ingredients: ['10 oz boneless, skinless chicken thighs', '1 large sweet potato, in chunks', '2 cups broccoli florets', '2 tbsp olive oil', '1 tsp each smoked paprika, garlic powder and chili powder, plus salt', 'Sauce: ½ cup whole-milk Greek yogurt, 1 tbsp sriracha and a pinch of salt'],
@@ -1005,7 +1022,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'vanilla-malt-shake', title: 'Thousand-calorie vanilla malt', category: 'shakes', sticker: 'shake',
+    slug: 'vanilla-malt-shake', title: 'Thousand-calorie vanilla malt', category: 'shakes', sticker: 'shake', ground: 'tomato',
     kcal: 980, protein: 52, carbs: 113, fat: 36, time: '5 min',
     blurb: 'Tastes like a diner malt. Has a full meal’s worth of calories in it.',
     ingredients: ['2 cups whole milk', '1 cup vanilla ice cream', '1 scoop vanilla whey', '½ cup rolled oats', '2 tbsp malted milk powder', '1 tbsp honey'],
@@ -1049,7 +1066,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'chocolate-pb-shake', title: 'Chocolate peanut butter shake', category: 'shakes', sticker: 'shake',
+    slug: 'chocolate-pb-shake', title: 'Chocolate peanut butter shake', category: 'shakes', sticker: 'shake', ground: 'pink',
     palette: { shake: '#9A5A34', shakeLight: '#C08458', straw: '#FFB4C6', topper: '#FFF6DE' },
     kcal: 910, protein: 55, carbs: 84, fat: 44, time: '5 min',
     blurb: 'Peanut butter, chocolate ice cream and chocolate whey. Drink it with breakfast or after training.',
@@ -1089,7 +1106,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'snack-plate', title: 'Cheese and salami snack plate', category: 'snacks', sticker: 'cheese',
+    slug: 'snack-plate', title: 'Cheese and salami snack plate', category: 'snacks', sticker: 'cheese', ground: 'mint',
     kcal: 890, protein: 37, carbs: 40, fat: 68, time: '5 min',
     blurb: 'Something to pick at while watching TV. It adds up quickly.',
     ingredients: ['2 oz cheddar', '2 oz salami', '15 crackers', '¼ cup salted almonds'],
@@ -1136,7 +1153,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'fluffernutter-milk', title: 'Fluffernutter and a glass of milk', category: 'snacks', sticker: 'milk',
+    slug: 'fluffernutter-milk', title: 'Fluffernutter and a glass of milk', category: 'snacks', sticker: 'milk', ground: 'butter',
     kcal: 540, protein: 20, carbs: 57, fat: 26, time: '3 min',
     blurb: 'Peanut butter and marshmallow creme on soft bread. The easiest snack there is. Make two.',
     ingredients: ['2 slices soft white bread', '2 tbsp peanut butter', '2 tbsp marshmallow creme', '1 cup whole milk'],
@@ -1164,7 +1181,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'yogurt-parfait', title: 'Granola yogurt parfait', category: 'snacks', sticker: 'jar',
+    slug: 'yogurt-parfait', title: 'Granola yogurt parfait', category: 'snacks', sticker: 'jar', ground: 'lilac',
     palette: { oats: '#D9A55B', spoon: '#FFB4C6' },
     kcal: 730, protein: 31, carbs: 74, fat: 36, time: '5 min',
     blurb: 'Whole-milk Greek yogurt layered with crunchy granola, nuts, chocolate chips and honey.',
@@ -1210,7 +1227,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'pb-protein-bars', title: 'Chocolate peanut butter protein bars', category: 'snacks', sticker: 'chocolate',
+    slug: 'pb-protein-bars', title: 'Chocolate peanut butter protein bars', category: 'snacks', sticker: 'chocolate', ground: 'lilac',
     palette: { chocWrap: '#C9813E' },
     kcal: 480, protein: 24, carbs: 47, fat: 25, time: '15 min, plus 1 hr to set',
     blurb: 'No baking. A tray of these in the freezer means 500 calories are always within reach.',
@@ -1245,7 +1262,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'turkey-protein-packs', title: 'Homemade turkey protein packs', category: 'snacks', sticker: 'pack',
+    slug: 'turkey-protein-packs', title: 'Homemade turkey protein packs', category: 'snacks', sticker: 'pack', ground: 'tomato',
     kcal: 580, protein: 37, carbs: 13, fat: 44, time: '5 min',
     blurb: 'Turkey, Colby Jack and almonds, like a P3 pack but about three and a half times the size. Pack a week’s worth on Sunday.',
     ingredients: ['3 oz sliced oven-roasted turkey breast', '2 oz Colby Jack, cubed', '⅓ cup dry-roasted salted almonds'],
@@ -1280,7 +1297,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'cottage-cheese-queso', title: 'Cottage cheese queso and chips', category: 'snacks', sticker: 'bowl',
+    slug: 'cottage-cheese-queso', title: 'Cottage cheese queso and chips', category: 'snacks', sticker: 'bowl', ground: 'cobalt',
     palette: { rice: '#FFC72C', chicken: '#E8B46A', avocado: '#E8352B', corn: '#5BC25A', beans: '#E8B46A', bowl: '#FF5A36' },
     kcal: 640, protein: 37, carbs: 48, fat: 34, time: '10 min',
     blurb: 'Blended cottage cheese melts into a smooth, spicy queso with real cheddar stirred in. All the protein, none of the processed cheese.',
@@ -1310,7 +1327,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'chocolate-pb-pudding', title: 'Chocolate peanut butter protein pudding', category: 'snacks', sticker: 'jar',
+    slug: 'chocolate-pb-pudding', title: 'Chocolate peanut butter protein pudding', category: 'snacks', sticker: 'jar', ground: 'mint',
     palette: { oats: '#7A4128', whip: '#C9813E', chip: '#4A2616', nut: '#C9813E', spoon: '#FFB4C6' },
     kcal: 640, protein: 54, carbs: 34, fat: 34, time: '5 min',
     blurb: 'Greek yogurt whipped with chocolate whey and cocoa until it eats like pudding, with a ribbon of peanut butter through it.',
@@ -1349,7 +1366,7 @@ export const IDEAS: Idea[] = [
     },
   },
   {
-    slug: 'pizza-quesadilla', title: 'Pizza quesadilla', category: 'snacks', sticker: 'pizza',
+    slug: 'pizza-quesadilla', title: 'Pizza quesadilla', category: 'snacks', sticker: 'pizza', ground: 'pink',
     palette: { cheese: '#F2D29B', crust: '#E8B46A' },
     kcal: 670, protein: 31, carbs: 42, fat: 41, time: '10 min',
     blurb: 'A tortilla folded over mozzarella and pepperoni, crisped in butter and dunked in warm pizza sauce.',

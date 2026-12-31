@@ -1,5 +1,7 @@
-import { replySchema, requestPrompt, retryPrompt, systemPrompt, titleSoFar, toRecipe, type Kitchen, type Reply, type Want } from './cook'
-import type { Idea } from '../data/ideas'
+import { replySchema, systemPrompt } from './cook'
+import { cookWith, CookError, type Cooked, type Order } from './cooking'
+
+export { CookError, type Cooked }
 
 // Talks to Claude from the browser with your own API key. The key is kept in
 // this browser only and goes nowhere but api.anthropic.com. The SDK is loaded
@@ -59,14 +61,6 @@ export const guessCents = (w: Writer) => centsFor(w.id, { input_tokens: 3000, ou
 
 // ---------- Calling it ----------
 
-export class CookError extends Error {
-  badKey: boolean // the key needs replacing
-  constructor(message: string, badKey = false) {
-    super(message)
-    this.badKey = badKey
-  }
-}
-
 const load = async (key: string) => {
   const { default: Anthropic } = await import('@anthropic-ai/sdk').catch(() => {
     // Offline, or the site was updated while this page was open.
@@ -112,35 +106,13 @@ export async function verifyClaudeKey(key: string): Promise<string | null> {
   }
 }
 
-export interface Cooked {
-  recipe: Idea
-  cents: number | null
-}
-
-const TRIES = 2
-
-// One new recipe, checked. If the first doesn't pass, Claude gets one chance
-// to fix it. Null when cancelled. `onTitle` hears the name of the dish as
-// soon as it's written.
-export async function cook({ key, writer, want, kitchen, recent, signal, onTitle }: {
-  key: string
-  writer: WriterId
-  want: Want
-  kitchen: Kitchen
-  recent: string[]
-  signal: AbortSignal
-  onTitle: (title: string | null) => void
-}): Promise<Cooked | null> {
+// One new recipe, checked (see cooking.ts). Null when cancelled.
+export async function cook({ key, writer, ...order }: Order & { key: string; writer: WriterId }): Promise<Cooked | null> {
+  const { kitchen, signal } = order
   const { Anthropic, client } = await load(key)
   const { fallback } = WRITERS.find((w) => w.id === writer)!
-  const request = requestPrompt(want, recent)
-  let content = request
-  let cents: number | null = 0
-  let why = ''
-
   try {
-    for (let attempt = 0; attempt < TRIES; attempt++) {
-      onTitle(null)
+    return await cookWith(async (content, onText) => {
       const stream = client.beta.messages.stream({
         model: writer,
         max_tokens: 16_000, // several times what a recipe takes, thinking included
@@ -149,40 +121,15 @@ export async function cook({ key, writer, want, kitchen, recent, signal, onTitle
         output_config: { effort: 'medium', format: { type: 'json_schema', schema: replySchema(kitchen) } },
         ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
       }, { signal })
-      stream.on('text', (_, soFar) => {
-        const title = titleSoFar(soFar)
-        if (title && !kitchen.avoid?.(title)) onTitle(title)
-      })
+      stream.on('text', (_, soFar) => onText(soFar))
       const message = await stream.finalMessage()
-      const spent = centsFor(message.model, message.usage)
-      cents = cents === null || spent === null ? null : cents + spent
-
       if (message.stop_reason === 'refusal') throw new CookError('Claude wouldn’t write that one. Try asking for something else.')
-      const reply = message.stop_reason === 'end_turn' ? parseReply(message.content.findLast((b) => b.type === 'text')?.text) : null
-      if (!reply) {
-        why = 'The recipe came back unfinished.'
-        continue
-      }
-      const { recipe, problems } = toRecipe(reply, want, kitchen)
-      if (recipe) return { recipe, cents }
-      why = problems.join(' ')
-      content = retryPrompt(request, JSON.stringify(reply), problems)
-    }
+      const text = message.stop_reason === 'end_turn' ? message.content.findLast((b) => b.type === 'text')?.text : null
+      return { text: text ?? null, cents: centsFor(message.model, message.usage) }
+    }, order)
   } catch (e) {
     const error = explain(e, Anthropic)
     if (!error) return null
     throw error
-  }
-  throw new CookError(`Two tries, and neither was right. ${why} Try again, or ask for something a little different.`)
-}
-
-// At a normal finish the reply matches the schema, so this only guards
-// against one that isn't JSON at all.
-function parseReply(text: string | undefined): Reply | null {
-  try {
-    const reply: unknown = JSON.parse(text ?? '')
-    return reply && typeof reply === 'object' && Array.isArray((reply as Reply).ingredients) ? (reply as Reply) : null
-  } catch {
-    return null
   }
 }

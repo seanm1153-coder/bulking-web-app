@@ -21,12 +21,14 @@ export function SetupDialog({ api, onClose }: { api: LinksApi; onClose: () => vo
       <h2>Saving links</h2>
 
       <section className="setup-block">
-        <h3>This browser</h3>
         {api.token ? (
-          <div className="connected">
-            <p>Connected to <b>{REPO.owner}/{REPO.name}</b> with a key ending in <code>{api.token.slice(-4)}</code>.</p>
-            <button type="button" className="btn btn-quiet" onClick={() => api.setToken('')}>Disconnect</button>
-          </div>
+          <>
+            <h3>This browser</h3>
+            <div className="connected">
+              <p>Connected to <b>{REPO.owner}/{REPO.name}</b> with a key ending in <code>{api.token.slice(-4)}</code>.</p>
+              <button type="button" className="btn" onClick={() => api.setToken('')}>Disconnect</button>
+            </div>
+          </>
         ) : (
           <ConnectForm onConnected={api.setToken} />
         )}
@@ -40,7 +42,7 @@ export function SetupDialog({ api, onClose }: { api: LinksApi; onClose: () => vo
       <section className="setup-block">
         <h3>From any website, on a computer</h3>
         <p>Drag this button to your bookmarks bar. Click it on any page to save that page here.</p>
-        <a ref={bookmarklet} className="btn btn-butter bookmarklet" onClick={(e) => e.preventDefault()}>+ Save to Surplus</a>
+        <a ref={bookmarklet} className="btn btn-ink bookmarklet" onClick={(e) => e.preventDefault()}>+ Save to Surplus</a>
       </section>
 
       <section className="setup-block">

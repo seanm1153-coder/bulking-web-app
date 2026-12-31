@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
 
 // A native <dialog>, opened as soon as it mounts. Escape, the close button and
 // a click on the backdrop all close it; the parent unmounts it in onClose. A
@@ -15,20 +16,24 @@ export function Modal({ label, onClose, className = '', children }: {
 
   useEffect(() => {
     const dialog = ref.current
-    if (dialog && !dialog.open) dialog.showModal()
+    if (!dialog || dialog.open) return
+    dialog.showModal()
+    // Left alone, focus would land on the close button.
+    ;(dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog).focus()
   }, [])
 
   return (
     <dialog
       ref={ref}
       className={`modal ${className}`}
+      tabIndex={-1}
       aria-label={label}
       onClose={onClose}
       onPointerDown={(e) => { downOnBackdrop.current = e.target === ref.current }}
       onClick={(e) => e.target === ref.current && downOnBackdrop.current && ref.current.close()}
     >
       <div className="modal-inner">
-        <button type="button" className="modal-x" aria-label="Close" onClick={() => ref.current?.close()}>×</button>
+        <button type="button" className="round modal-x" aria-label="Close" onClick={() => ref.current?.close()}><Icon name="close" /></button>
         {children}
       </div>
     </dialog>

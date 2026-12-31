@@ -125,7 +125,8 @@ export function isVideo(link: Pick<Link, 'url' | 'kind'>): boolean {
 // What to call a link before its real title has been fetched: a readable slug
 // ("/chicken-tikka-masala" → "Chicken tikka masala") or else the kind of post.
 export function displayTitle(link: Pick<Link, 'url' | 'title' | 'site' | 'kind'>): string {
-  if (link.title) return link.title
+  // Video titles often end in a run of hashtags, which say nothing here.
+  if (link.title) return link.title.replace(/(?:\s*#[\p{L}\p{N}_]+)+\s*$/u, '') || link.title
   let slug = ''
   try {
     slug = decodeURIComponent(new URL(link.url).pathname).split('/').filter(Boolean).pop() ?? ''

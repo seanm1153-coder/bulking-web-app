@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Idea } from '../data/ideas'
-import { cook, CookError, readClaudeKey, readWriter, writeClaudeKey, writeWriter, type Cooked, type WriterId } from './claude'
+import { cook, readClaudeKey, readWriter, writeClaudeKey, writeWriter, type WriterId } from './claude'
 import { parseWant, type Kitchen, type Want } from './cook'
+import { CookError, type Cooked } from './cooking'
 import { parseRecipe } from './recipes'
+import { cookHere } from './sample'
 
 // The last few recipes cooked and what was asked for, kept in this browser
 // only, so closing one (or the page) doesn't lose it before you decide.
@@ -63,11 +65,12 @@ export function useCook() {
     setError(null)
     setCooking({ title: null })
     try {
-      const cooked = await cook({
-        key: withKey, writer, want, kitchen, signal: controller.signal,
+      const order = {
+        want, kitchen, signal: controller.signal,
         recent: drafts.map((d) => d.recipe.title),
-        onTitle: (title) => setCooking({ title }),
-      })
+        onTitle: (title: string | null) => setCooking({ title }),
+      }
+      const cooked = await (IN_ARTIFACT ? cookHere(order) : cook({ key: withKey, writer, ...order }))
       if (!cooked) return null
       setDrafts((list) => [cooked, ...list].slice(0, REMEMBER))
       return cooked.recipe

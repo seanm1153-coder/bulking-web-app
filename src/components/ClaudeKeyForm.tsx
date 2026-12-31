@@ -33,8 +33,8 @@ export function ClaudeKeyForm({ onConnected }: { onConnected: (key: string) => v
         <input type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={value} onChange={(e) => setValue(e.target.value)} />
       </label>
       <p className="fine">The key is stored in this browser only and sent only to Claude. It never goes into the site or the repo. Your tastes, goals and what you ask for go to Claude with each request.</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" className="btn btn-tomato" disabled={busy || !value.trim()}>{busy ? 'Checking…' : 'Connect'}</button>
+      {error && <p className="warn" role="alert">{error}</p>}
+      <button type="submit" className="btn btn-ink btn-big" disabled={busy || !value.trim()}>{busy ? 'Checking…' : 'Connect'}</button>
     </form>
   )
 }

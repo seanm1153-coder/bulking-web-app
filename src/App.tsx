@@ -1,34 +1,41 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Boosters } from './components/Boosters'
-import { BuildDay } from './components/BuildDay'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Bar, Logo } from './components/Bar'
+import { BoostersView } from './components/BoostersView'
 import { ClaudeKeyForm } from './components/ClaudeKeyForm'
-import { Cook } from './components/Cook'
+import { ConnectForm } from './components/ConnectForm'
+import { CookView } from './components/CookView'
+import { DayView } from './components/DayView'
 import { GoalsDialog } from './components/GoalsDialog'
-import { Hero } from './components/Hero'
-import { IdeaDialog } from './components/IdeaDialog'
-import { Ideas } from './components/Ideas'
+import { IdeasView } from './components/IdeasView'
+import { IdeaView } from './components/IdeaView'
 import { KeepBar } from './components/KeepBar'
-import { Library } from './components/Library'
 import { LinkDialog } from './components/LinkDialog'
 import { Modal } from './components/Modal'
+import { SavedView } from './components/SavedView'
 import { SetupDialog } from './components/SetupDialog'
 import { SwipeQuiz } from './components/SwipeQuiz'
-import { Tastes } from './components/Tastes'
+import { TastesView } from './components/TastesView'
+import { Toast, type ToastMessage } from './components/Toast'
 import { VideoDialog } from './components/VideoDialog'
-import { BOOSTERS, boosterText, IDEAS, ideaText, isClean, type Idea } from './data/ideas'
+import { BOOSTERS, boosterText, IDEAS, ideaText, type BoosterId, type Ground, type Idea } from './data/ideas'
+import { AppContext, PLAIN, type AppApi, type Plate } from './lib/app'
+import { EVERYTHING, firstPick, randomIdea, type Browse, type Feed } from './lib/browse'
 import type { Kitchen } from './lib/cook'
 import { findUrl, normalizeUrl, type Link } from './lib/links'
 import { avoidedIn } from './lib/preferences'
+import { ideaHref, parseRoute, type Route } from './lib/route'
 import { useCook } from './lib/useCook'
 import { useLinks } from './lib/useLinks'
 import { usePreferences } from './lib/usePreferences'
 import { useRecipes } from './lib/useRecipes'
 import { useToken } from './lib/useRepoFile'
+import { useRoute } from './lib/useRoute'
 
 const SHARE_PARAMS = ['add', 'url', 'text']
 
 // A link handed over by the bookmarklet or the iPhone Shortcut, as ?add=<url>.
 function sharedUrl(): string | null {
+  if (IN_ARTIFACT) return null
   const params = new URLSearchParams(location.search)
   for (const key of SHARE_PARAMS) {
     const value = params.get(key)
@@ -38,25 +45,38 @@ function sharedUrl(): string | null {
   return null
 }
 
-type FeedMode = 'clean' | 'dirty'
+const TITLES: Record<Exclude<Route['view'], 'idea'>, string> = { ideas: 'Surplus', cook: 'Cook · Surplus', day: 'Build a day · Surplus', boosters: 'Boosters · Surplus', tastes: 'Tastes · Surplus', saved: 'Saved · Surplus' }
 
-function randomIdea(ideas: Idea[], except?: Idea): Idea | null {
-  const pool = ideas.length > 1 ? ideas.filter((i) => i !== except) : ideas
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null
-}
+const GROUND_OF: Record<Exclude<Route['view'], 'idea' | 'ideas'>, Ground> = { cook: 'lilac', day: 'sky', boosters: 'butter', tastes: 'pink', saved: 'cobalt' }
 
 type LinkForm = { url?: string; editing?: Link }
 
-export default function App() {
+// What's kept when claude.ai swaps in a newer version of the page: anything
+// chosen but not saved anywhere else.
+export interface Kept {
+  filters: Browse
+  feed: Feed
+  pile: BoosterId[]
+  plates: Record<string, Plate>
+}
+
+export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep?: (kept: Kept) => void }) {
   const [token, setToken] = useToken()
-  const api = useLinks(token, setToken)
+  const links = useLinks(token, setToken)
   const prefs = usePreferences(token)
-  const saved = useRecipes(token)
+  const recipes = useRecipes(token)
   const cook = useCook()
 
   // The recipes you kept come before the written ones.
-  const everything = useMemo(() => [...saved.recipes, ...IDEAS], [saved.recipes])
-  const kept = useMemo(() => new Set(saved.recipes.map((r) => r.slug)), [saved.recipes])
+  const everything = useMemo(() => [...recipes.recipes, ...IDEAS], [recipes.recipes])
+  const kept = useMemo(() => new Set(recipes.recipes.map((r) => r.slug)), [recipes.recipes])
+
+  const [linkForm, setLinkForm] = useState<LinkForm | null>(() => {
+    const url = sharedUrl()
+    return url ? { url } : null
+  })
+  // A shared link opens over Saved, where it's about to land.
+  const route = useRoute(() => (sharedUrl() ? { view: 'saved' } : parseRoute(location.hash)))
 
   // Leave out anything that mentions a food on the Never list, and ideas
   // you gave a thumbs down.
@@ -76,44 +96,57 @@ export default function App() {
     }
   }, [everything, avoid, prefList, ratings])
   const liked = useMemo(() => new Set(ratings.filter((r) => r.thumb === 'up').map((r) => r.idea)), [ratings])
-  // Clean picks from Clean and Mostly clean; dirty from everything else. If
-  // that end is empty (all hidden), anything goes.
-  const feedMe = (mode: FeedMode, except?: Idea) => {
-    const pool = ideas.filter((i) => isClean(i) === (mode === 'clean'))
-    const next = randomIdea(pool.length ? pool : ideas, except)
-    setIdea(next ? { idea: next, random: mode } : null)
-  }
-  const kitchen: Kitchen = { prefs: prefList, ratings, goals, avoid, ideas: allowed, boosters }
-  const [idea, setIdea] = useState<{ idea: Idea; random: FeedMode | null; portion?: number } | null>(null)
-  const [linkForm, setLinkForm] = useState<LinkForm | null>(() => {
-    const url = sharedUrl()
-    return url ? { url } : null
-  })
+
+  // Kept here so they're still there after opening a recipe and coming back.
+  const [filters, setFilters] = useState<Browse>({ ...EVERYTHING, ...before?.filters })
+  const [feed, setFeed] = useState<Feed>(before?.feed ?? 'any')
+  const [pile, setPile] = useState<BoosterId[]>(before?.pile ?? [])
+  const [plates, setPlates] = useState<Record<string, Plate>>(before?.plates ?? {})
+  const setPlate = useCallback<AppApi['setPlate']>((slug, change) => setPlates((all) => ({ ...all, [slug]: { ...PLAIN, ...all[slug], ...change } })), [])
+  useEffect(() => keep?.({ filters, feed, pile, plates }), [keep, filters, feed, pile, plates])
+  const [pickSlug, setPickSlug] = useState<string | null>(null)
+  const [luck] = useState(Math.random) // so the first pick stays put between renders
+  const [hour] = useState(() => new Date().getHours())
+  const ready = prefs.status !== 'loading'
+  const pick = ideas.find((i) => i.slug === pickSlug) ?? (ready ? firstPick(ideas, hour, () => luck) : null)
+
   const [setupOpen, setSetupOpen] = useState(false)
   const [goalsOpen, setGoalsOpen] = useState(false)
-  const [quizOpen, setQuizOpen] = useState(false)
-  const [video, setVideo] = useState<Link | null>(null)
   const [keyFor, setKeyFor] = useState<'cooking' | 'later' | null>(null) // asking for a Claude key
+  const [quizOpen, setQuizOpen] = useState(false)
+  const [video, setVideo] = useState<Pick<Link, 'url' | 'title' | 'note'> | null>(null)
+  const [message, setMessage] = useState<ToastMessage | null>(null)
+  const clearMessage = useCallback(() => setMessage(null), [])
+  const toast = useCallback<AppApi['toast']>((text, action) => setMessage({ id: Date.now() + Math.random(), text, action }), [])
 
-  // Cooks a new recipe, asking for a Claude key first if there isn't one, and
-  // opens it when it's done unless something else is open by then.
-  const cookUp = async (withKey = cook.key) => {
-    if (!withKey) return setKeyFor('cooking')
-    setIdea(null)
-    document.getElementById('cook-stage')?.scrollIntoView({ block: 'center' })
-    const made = await cook.start(kitchen, withKey)
-    if (made && !document.querySelector('dialog[open]')) setIdea({ idea: made, random: null })
-  }
-  const isDraft = (i: Idea) => cook.drafts.some((d) => d.recipe.slug === i.slug)
+  // Asking for the GitHub key: whoever asks waits until it's given or the
+  // dialog is closed.
+  const [asking, setAsking] = useState<((token: string | null) => void) | null>(null)
+  const key = useRef(token)
+  useEffect(() => { key.current = token }, [token])
+  const save = useCallback<AppApi['save']>(async (action, note) => {
+    const withKey = key.current || (await new Promise<string | null>((resolve) => setAsking(() => resolve)))
+    setAsking(null)
+    if (!withKey) return false
+    if (note) toast(note.text, note.action)
+    try {
+      await action(withKey)
+      return true
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Couldn’t save that. Try again.')
+      return false
+    }
+  }, [toast])
 
   // Drop ?add= from the address bar once it has been read, so a reload
   // doesn't offer to save the same link again.
   useEffect(() => {
+    if (IN_ARTIFACT) return
     const params = new URLSearchParams(location.search)
     if (!SHARE_PARAMS.some((k) => params.has(k))) return
     SHARE_PARAMS.forEach((k) => params.delete(k))
     const rest = params.toString()
-    history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`)
+    history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}#saved`)
   }, [])
 
   // Paste or drop a link anywhere on the page to save it.
@@ -157,98 +190,104 @@ export default function App() {
     }
   }, [])
 
-  return (
-    <>
-      <header className="top">
-        <div className="wrap top-inner">
-          <a className="logo" href="#top">Surplus<i aria-hidden="true" /></a>
-          <nav className="top-nav" aria-label="Sections">
-            <a href="#cook">Cook</a>
-            <a href="#ideas">Ideas</a>
-            <a href="#day">Day</a>
-            <a href="#boosters">Boosters</a>
-            <a href="#tastes">Tastes</a>
-            <a href="#saved">Saved</a>
-          </nav>
-          <div className="top-actions">
-            <button type="button" className="btn btn-quiet" onClick={() => setGoalsOpen(true)}>Goals</button>
-            <button type="button" className="btn btn-quiet" onClick={() => setSetupOpen(true)}>Setup</button>
-            <button type="button" className="btn btn-tomato" onClick={() => setLinkForm({})}>+ Save a link</button>
-          </div>
-        </div>
-      </header>
+  // A recipe from Cook has its own page before it's saved, too.
+  const draft = route.view === 'idea' ? cook.drafts.find((d) => d.recipe.slug === route.slug)?.recipe ?? null : null
+  const idea = route.view === 'idea' ? everything.find((i) => i.slug === route.slug) ?? draft : null
+  // A kept recipe can't be told from a wrong address until they've loaded.
+  const waiting = route.view === 'idea' && !idea && recipes.status === 'loading'
+  const lost = route.view === 'idea' && !idea && !waiting
+  const ground: Ground = idea?.ground ?? (route.view === 'idea' || route.view === 'ideas' ? pick?.ground ?? 'butter' : GROUND_OF[route.view])
 
-      <main className="wrap" id="top">
-        <Hero onIdea={(mode) => feedMe(mode)} onSave={() => setLinkForm({})} />
-        <Cook
-          cook={cook}
-          kitchen={kitchen}
-          tastes={prefList.length > 0 ? 'ready' : prefs.status}
-          kept={kept}
-          onCook={() => void cookUp()}
-          onOpen={(i) => setIdea({ idea: i, random: null })}
-          onKey={() => setKeyFor('later')}
-        />
-        <Ideas ideas={ideas} hidden={hidden} liked={liked} kept={kept} goals={prefs.goals} onOpen={(i) => setIdea({ idea: i, random: null })} />
-        <BuildDay ideas={ideas} goals={prefs.goals} ready={prefs.status !== 'loading'} onOpen={(i, portion) => setIdea({ idea: i, random: null, portion })} onGoals={() => setGoalsOpen(true)} />
-        <Boosters boosters={boosters} />
-        <Tastes prefs={prefs} ideas={everything} token={token} setToken={setToken} onQuiz={() => setQuizOpen(true)} onGoals={() => setGoalsOpen(true)} />
-        <Library
-          api={api}
-          onAdd={() => setLinkForm({})}
-          onEdit={(link) => setLinkForm({ editing: link })}
-          onPlay={setVideo}
-          onSetup={() => setSetupOpen(true)}
-        />
+  // Cooks a new recipe, asking for a Claude key first if this copy of the
+  // site needs one. It opens when it's done if you're still watching.
+  const kitchen: Kitchen = { prefs: prefList, ratings, goals, avoid, ideas: allowed, boosters }
+  const cookUp = async (withKey = cook.key) => {
+    if (!IN_ARTIFACT && !withKey) return setKeyFor('cooking')
+    location.hash = 'cook'
+    requestAnimationFrame(() => document.getElementById('cook-stage')?.scrollIntoView({ block: 'nearest' }))
+    const made = await cook.start(kitchen, withKey)
+    if (made && parseRoute(location.hash).view !== 'cook') toast(`${made.title} is ready.`, { label: 'See it', run: () => { location.hash = ideaHref(made.slug) } })
+  }
+
+  // The title and, for screen readers, the focus follow the screen.
+  const main = useRef<HTMLElement>(null)
+  const title = idea ? `${idea.title} · Surplus` : TITLES[route.view === 'idea' ? 'ideas' : route.view]
+  const place = route.view === 'idea' ? route.slug : route.view
+  const wasAt = useRef(place)
+  useEffect(() => { document.title = title }, [title])
+  useEffect(() => { document.documentElement.dataset.ground = ground }, [ground])
+  useEffect(() => {
+    if (wasAt.current === place) return
+    wasAt.current = place
+    main.current?.focus({ preventScroll: true })
+  }, [place])
+
+  const another = (except: Idea | null) => {
+    const next = randomIdea(ideas, except)
+    if (next) location.hash = ideaHref(next.slug)
+  }
+
+  const app = useMemo<AppApi>(() => ({
+    links, prefs, recipes, everything, ideas, boosters, liked, kept, setPlate, toast, save,
+    openSaver: (form = {}) => setLinkForm(form),
+    openSetup: () => setSetupOpen(true),
+    openQuiz: () => setQuizOpen(true),
+    openGoals: () => setGoalsOpen(true),
+    play: setVideo,
+  }), [links, prefs, recipes, everything, ideas, boosters, liked, kept, setPlate, toast, save])
+
+  return (
+    <AppContext value={app}>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
+      <Bar route={route} connected={!!token} onSave={() => setLinkForm({})} onSetup={() => setSetupOpen(true)} />
+
+      <main ref={main} id="main" tabIndex={-1}>
+        {(route.view === 'ideas' || lost) && (
+          <IdeasView pick={pick} onPick={(i) => setPickSlug(i.slug)} feed={feed} setFeed={setFeed} filters={filters} setFilters={setFilters} hidden={hidden} />
+        )}
+        {idea && route.view === 'idea' && (
+          <IdeaView
+            key={idea.slug}
+            idea={idea}
+            plate={plates[idea.slug] ?? PLAIN}
+            onAnother={() => another(idea)}
+            canRate={!draft || kept.has(idea.slug)}
+            footer={(draft || kept.has(idea.slug)) && <KeepBar recipe={idea} onAnother={draft && !cook.cooking ? () => void cookUp() : undefined} />}
+          />
+        )}
+        {waiting && <p className="day-wait">Finding that recipe…</p>}
+        {route.view === 'cook' && <CookView cook={cook} kitchen={kitchen} tastes={prefList.length > 0 ? 'ready' : prefs.status} onCook={() => void cookUp()} onKey={() => setKeyFor('later')} />}
+        {route.view === 'day' && <DayView />}
+        {route.view === 'boosters' && <BoostersView pile={pile} setPile={setPile} />}
+        {route.view === 'tastes' && <TastesView />}
+        {route.view === 'saved' && <SavedView />}
       </main>
 
       <footer className="foot">
-        <div className="wrap foot-inner">
-          <span>Surplus · eat more, on purpose</span>
-          <span>Calories and macros are rough estimates. Stickers are drawn in code.</span>
-        </div>
+        <p className="foot-line" aria-hidden="true">
+          {['Eat', 'more,', 'on', 'purpose.'].map((w, i) => <span key={w} style={{ '--bulk': i / 3 } as CSSProperties}>{w} </span>)}
+        </p>
+        <p className="foot-note"><Logo /> Calories and macros are rough estimates. Every sticker is drawn in code.</p>
       </footer>
 
-      <div className="drop-hint" aria-hidden="true"><span>Drop to save this link</span></div>
+      <div className="drop-hint" aria-hidden="true"><span>Drop it to save it</span></div>
 
-      {idea && (
-        <IdeaDialog
-          key={`${idea.idea.slug}-${idea.portion ?? 1}`}
-          startPortion={idea.portion}
-          idea={idea.idea}
-          boosters={boosters}
-          prefs={prefs}
-          token={token}
-          setToken={setToken}
-          onClose={() => setIdea(null)}
-          onAnother={idea.random ? () => feedMe(idea.random!, idea.idea) : undefined}
-          anotherLabel={idea.random === 'clean' ? 'Another clean one' : idea.random === 'dirty' ? 'Another dirty one' : undefined}
-          onGoals={() => setGoalsOpen(true)}
-          canRate={kept.has(idea.idea.slug) || !isDraft(idea.idea)}
-          footer={(kept.has(idea.idea.slug) || isDraft(idea.idea)) && (
-            <KeepBar
-              recipe={idea.idea}
-              recipes={saved}
-              kept={kept.has(idea.idea.slug)}
-              token={token}
-              setToken={setToken}
-              onAnother={isDraft(idea.idea) && !cook.cooking ? () => void cookUp() : undefined}
-              onRemoved={() => { if (!isDraft(idea.idea)) setIdea(null) }}
-            />
-          )}
-        />
-      )}
-      {linkForm && <LinkDialog api={api} initialUrl={linkForm.url} editing={linkForm.editing} onClose={() => setLinkForm(null)} />}
+      {linkForm && <LinkDialog key={linkForm.editing?.id ?? linkForm.url ?? 'new'} api={links} initialUrl={linkForm.url} editing={linkForm.editing} onClose={() => setLinkForm(null)} />}
       {quizOpen && <SwipeQuiz prefs={prefs} token={token} setToken={setToken} onClose={() => setQuizOpen(false)} />}
-      {setupOpen && <SetupDialog api={api} onClose={() => setSetupOpen(false)} />}
-      {/* After the idea dialog, so it opens on top of it. */}
-      {goalsOpen && <GoalsDialog prefs={prefs} token={token} setToken={setToken} onClose={() => setGoalsOpen(false)} />}
-      {keyFor && (
+      {goalsOpen && <GoalsDialog onClose={() => setGoalsOpen(false)} />}
+      {!IN_ARTIFACT && setupOpen && <SetupDialog api={links} onClose={() => setSetupOpen(false)} />}
+      {!IN_ARTIFACT && video && <VideoDialog link={video} onClose={() => setVideo(null)} />}
+      {!IN_ARTIFACT && keyFor && (
         <Modal label="Connect to Claude" onClose={() => setKeyFor(null)} className="link-modal">
           <ClaudeKeyForm onConnected={(key) => { cook.setKey(key); setKeyFor(null); if (keyFor === 'cooking') void cookUp(key) }} />
         </Modal>
       )}
-      {video && <VideoDialog link={video} onClose={() => setVideo(null)} />}
-    </>
+      {!IN_ARTIFACT && asking && (
+        <Modal label="Connect to GitHub" onClose={() => asking(null)} className="link-modal">
+          <ConnectForm onConnected={(t) => { setToken(t); asking(t) }} />
+        </Modal>
+      )}
+      <Toast message={message} onDone={clearMessage} />
+    </AppContext>
   )
 }

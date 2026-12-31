@@ -1,4 +1,4 @@
-import { IDEA_CATEGORIES, ideaText, type Booster, type CleanScore, type Idea, type IdeaCategory, type Tweak } from '../data/ideas'
+import { groundFor, IDEA_CATEGORIES, ideaText, type Booster, type CleanScore, type Idea, type IdeaCategory, type Tweak } from '../data/ideas'
 import { STICKERS, type StickerName } from '../stickers/shapes'
 import { MACROS, today, type AvoidMatcher, type Goals, type Preference, type Rating } from './preferences'
 import { realBoosters, workingNotches } from './recipes'
@@ -57,7 +57,7 @@ export interface Kitchen {
 
 // Pictures to pick from: any idea's drawing, or a plain sticker. Nothing that
 // draws or names a Never.
-const pictureStickers = (k: Kitchen) => (Object.keys(STICKERS) as StickerName[]).filter((name) => !k.avoid?.(name))
+const pictureStickers = (k: Kitchen) => (Object.keys(STICKERS) as StickerName[]).filter((name) => name !== 'heart' && name !== 'bookmark' && !k.avoid?.(name))
 export function pictureFor(name: string, k: Kitchen): Pick<Idea, 'sticker' | 'palette'> | null {
   const idea = k.ideas.find((i) => i.slug === name)
   if (idea) return { sticker: idea.sticker, ...(idea.palette ? { palette: idea.palette } : {}) }
@@ -245,11 +245,13 @@ export function toRecipe(reply: Reply, want: Want, k: Kitchen, id = crypto.rando
   if (!problems.length && (kcal < 350 || kcal > 2000)) problems.push(`Its ingredients add up to ${kcal} kcal. It should be one portion between 400 and 1,200.`)
 
   const picture = pictureFor(reply.picture, k) ?? { sticker: 'bowl' as const }
+  const slug = `cooked-${slugOf(title)}-${id}`
   const recipe: Idea = {
-    slug: `cooked-${slugOf(title)}-${id}`,
+    slug,
     title,
     category: want.kind ?? reply.category,
     ...picture,
+    ground: k.ideas.find((i) => i.slug === reply.picture)?.ground ?? groundFor(slug, picture.sticker),
     kcal, ...totals,
     time: reply.time.trim(),
     blurb: reply.blurb.trim(),

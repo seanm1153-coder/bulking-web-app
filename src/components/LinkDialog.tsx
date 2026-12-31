@@ -1,8 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { CATEGORIES, categoryById, findDuplicate, newLink, normalizeUrl, siteLabel, thumbnail, type CategoryId, type Link } from '../lib/links'
+import { useApp } from '../lib/app'
+import { CATEGORIES, categoryById, displayTitle, findDuplicate, newLink, normalizeUrl, siteLabel, thumbnail, type CategoryId, type Link } from '../lib/links'
 import type { LinksApi } from '../lib/useLinks'
 import { Sticker } from '../stickers/Sticker'
 import { ConnectForm } from './ConnectForm'
+import { Icon } from './Icon'
 import { Modal } from './Modal'
 
 // Saves a new link, or edits one when `editing` is set. Without an access key
@@ -13,7 +15,9 @@ export function LinkDialog({ api, initialUrl = '', editing, onClose }: {
   editing?: Link
   onClose: () => void
 }) {
+  const { save: saveInBackground, toast } = useApp()
   const [url, setUrl] = useState(editing?.url ?? initialUrl)
+  const [title, setTitle] = useState(editing?.title ?? '')
   const [category, setCategory] = useState<CategoryId>(editing?.category ?? 'inbox')
   const [note, setNote] = useState(editing?.note ?? '')
   const [favorite, setFavorite] = useState(!!editing?.favorite)
@@ -23,15 +27,16 @@ export function LinkDialog({ api, initialUrl = '', editing, onClose }: {
 
   const normalized = normalizeUrl(url)
   const duplicate = normalized && normalized !== editing?.url ? findDuplicate(api.links, normalized) : undefined
-  const thumb = normalized ? thumbnail({ url: normalized, image: normalized === editing?.url ? editing.image : undefined }) : null
+  const thumb = normalized && !IN_ARTIFACT ? thumbnail({ url: normalized, image: normalized === editing?.url ? editing.image : undefined }) : null
   const cat = categoryById(category)
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true)
     setError('')
     try {
       await action()
       onClose()
+      toast(done)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Try again.')
       setBusy(false)
@@ -50,43 +55,56 @@ export function LinkDialog({ api, initialUrl = '', editing, onClose }: {
       const patch: Partial<Link> = { url: normalized, category, note: note.trim() || undefined, favorite: favorite || undefined }
       // A new address needs its details looked up again.
       if (normalized !== editing.url) Object.assign(patch, { title: undefined, image: undefined, site: undefined, kind: undefined, fetched: undefined })
-      void run(() => api.update(editing.id, patch))
+      if (IN_ARTIFACT) patch.title = title.trim() || undefined
+      void run(() => api.update(editing.id, patch), 'Link updated.')
     } else {
       const link = newLink(normalized, category, note)
       if (favorite) link.favorite = true
-      void run(() => api.add(link))
+      if (IN_ARTIFACT && title.trim()) link.title = title.trim()
+      void run(() => api.add(link), IN_ARTIFACT ? 'Saved.' : 'Saved. Its title and picture will show up in a minute or so.')
     }
   }
 
   function remove() {
-    if (editing && window.confirm('Remove this link?')) void run(() => api.remove(editing.id))
+    if (!editing) return
+    onClose()
+    void saveInBackground((t) => api.remove(editing.id, t), {
+      text: `Removed ${displayTitle(editing)}.`,
+      action: { label: 'Undo', run: () => void saveInBackground((t) => api.add(editing, t)) },
+    })
   }
 
   return (
     <Modal label={editing ? 'Edit link' : 'Save a link'} onClose={onClose} className="link-modal">
-      {!api.token ? (
+      {!IN_ARTIFACT && !api.token ? (
         <ConnectForm onConnected={api.setToken} />
       ) : (
         <form className="link-form" onSubmit={save}>
           <h2>{editing ? 'Edit link' : 'Save a link'}</h2>
 
           <div className="link-preview" style={{ background: cat.color }}>
-            {thumb ? <img src={thumb} alt="" referrerPolicy="no-referrer" /> : <Sticker name={cat.sticker} tilt={-6} />}
-            {normalized && <span className="site-tag">{siteLabel({ url: normalized })}</span>}
+            {thumb ? <img src={thumb} alt="" referrerPolicy="no-referrer" /> : <Sticker key={cat.id} name={cat.sticker} tilt={-6} className="slap" />}
           </div>
 
           <label className="field">
-            <span>Link</span>
-            <input ref={urlRef} type="url" inputMode="url" autoFocus={!initialUrl && !editing} placeholder="https://www.youtube.com/watch?v=…"
+            <span>Link {normalized && <i>on {siteLabel({ url: normalized })}</i>}</span>
+            <input ref={urlRef} type="url" inputMode="url" {...(initialUrl || editing ? {} : { 'data-autofocus': true })} placeholder="https://www.youtube.com/watch?v=…"
               value={url} onChange={(e) => setUrl(e.target.value)} />
           </label>
-          {duplicate && <p className="error" role="alert">Already saved, in {categoryById(duplicate.category).label}.</p>}
+          {duplicate && <p className="warn" role="alert">Already saved, in {categoryById(duplicate.category).label}.</p>}
+
+          {IN_ARTIFACT && (
+            <label className="field">
+              <span>Name <i>(optional)</i></span>
+              <input type="text" maxLength={160} placeholder="Crispy beef arayes" value={title} onChange={(e) => setTitle(e.target.value)} />
+            </label>
+          )}
 
           <fieldset className="field">
             <legend>Category</legend>
-            <div className="pills">
+            <div className="choices">
               {CATEGORIES.map((c) => (
-                <label key={c.id} className="pill pill-radio">
+                <label key={c.id} className="chip">
                   <input type="radio" name="category" value={c.id} checked={category === c.id} onChange={() => setCategory(c.id)} />
                   {c.label}
                 </label>
@@ -96,21 +114,20 @@ export function LinkDialog({ api, initialUrl = '', editing, onClose }: {
 
           <label className="field">
             <span>Note <i>(optional)</i></span>
-            <textarea rows={2} placeholder="Double the garlic. Use thighs, not breasts." value={note} onChange={(e) => setNote(e.target.value)} autoFocus={!!initialUrl} />
+            <textarea rows={2} placeholder="Double the garlic. Use thighs, not breasts." value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
 
-          <label className="check">
+          <label className="chip chip-star">
             <input type="checkbox" checked={favorite} onChange={(e) => setFavorite(e.target.checked)} />
-            Favorite
+            <Icon name="star" fill={favorite} />Favorite
           </label>
 
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="warn" role="alert">{error}</p>}
 
           <div className="form-actions">
-            {editing && <button type="button" className="btn btn-quiet" onClick={remove} disabled={busy}>Remove</button>}
-            <button type="submit" className="btn btn-tomato" disabled={busy || !!duplicate}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Save link'}</button>
+            {editing && <button type="button" className="btn btn-plain" onClick={remove} disabled={busy}>Remove</button>}
+            <button type="submit" className="btn btn-ink btn-big" disabled={busy || !!duplicate}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Save link'}</button>
           </div>
-          {!editing && <p className="fine">The title and thumbnail are filled in automatically a minute or so after saving.</p>}
         </form>
       )}
     </Modal>

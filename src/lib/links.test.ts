@@ -58,6 +58,13 @@ describe('display helpers', () => {
     expect(displayTitle({ url: 'https://example.com/', title: 'Real title' })).toBe('Real title')
   })
 
+  it('drops hashtags from the end of a title', () => {
+    const titled = (title: string) => displayTitle({ url: 'https://example.com/', title })
+    expect(titled('Crispy beef arayes, 42g protein! #easyrecipes #beef')).toBe('Crispy beef arayes, 42g protein!')
+    expect(titled('My #1 burger')).toBe('My #1 burger')
+    expect(titled('#burger')).toBe('#burger')
+  })
+
   it('knows which links are videos', () => {
     expect(isVideo({ url: 'https://youtu.be/abc123XYZ_-' })).toBe(true)
     expect(isVideo({ url: 'https://www.instagram.com/reel/C1abc/' })).toBe(true)

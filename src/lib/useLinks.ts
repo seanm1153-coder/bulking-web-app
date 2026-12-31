@@ -15,11 +15,11 @@ export function useLinks(token: string, setToken: (token: string) => void) {
 
   useEffect(() => () => followUps.current.forEach(clearTimeout), [])
 
-  const commit = useCallback(async (change: (links: Link[]) => Link[], message: string) => {
-    const next = await commitFile((data) => ({ ...data, links: change(data.links) }), message)
+  const commit = useCallback(async (change: (links: Link[]) => Link[], message: string, withToken?: string) => {
+    const next = await commitFile((data) => ({ ...data, links: change(data.links) }), message, withToken)
     // Titles and thumbnails arrive a minute or so after saving, from the
     // deploy workflow, so look again once it has had time to run.
-    followUps.current.push(window.setTimeout(reload, 60_000), window.setTimeout(reload, 150_000))
+    if (!IN_ARTIFACT) followUps.current.push(window.setTimeout(reload, 60_000), window.setTimeout(reload, 150_000))
     return next.links
   }, [commitFile, reload])
 
@@ -30,9 +30,9 @@ export function useLinks(token: string, setToken: (token: string) => void) {
     status: file.status,
     error: file.error,
     reload,
-    add: (link: Link) => commit((ls) => addLink(ls, link), `Save link from ${hostOf(link.url)}`),
-    update: (id: string, patch: Partial<Link>) => commit((ls) => updateLink(ls, id, patch), 'Update saved link'),
-    remove: (id: string) => commit((ls) => removeLink(ls, id), 'Remove saved link'),
+    add: (link: Link, withToken?: string) => commit((ls) => addLink(ls, link), `Save link from ${hostOf(link.url)}`, withToken),
+    update: (id: string, patch: Partial<Link>, withToken?: string) => commit((ls) => updateLink(ls, id, patch), 'Update saved link', withToken),
+    remove: (id: string, withToken?: string) => commit((ls) => removeLink(ls, id), 'Remove saved link', withToken),
   }
 }
 

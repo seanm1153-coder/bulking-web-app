@@ -2,19 +2,21 @@
 
 A home base for eating more on purpose: big meal ideas, calorie boosters, your food preferences, and a library of food links saved from around the internet. Everything is drawn as die-cut stickers.
 
-## What's on the page
+## What's on the site
 
-- **Ideas.** Thirty-one big meals (breakfasts, meals, shakes, snacks), each with a recipe. Open one to tap boosters onto it and watch the total climb. **Feed me clean** and **Feed me dirty** pick one at random from either end of the scale below.
-- **Cook me something.** Pick a kind of meal, a mood, a time limit, clean or dirty, or type what you have (or pick nothing), and Claude writes a brand-new recipe around your tastes and goals. It opens like any other recipe, slider and portions included. **Save to Ideas** keeps it with the rest, tagged 🍳 Yours; the last few you cooked stay in your browser until then. It needs [your own Claude API key](#the-claude-key).
+Six screens and a page for every recipe. The numbers put on weight: the more calories, the wider and heavier the type. Changes show up right away and save in the background, and most come with an **Undo**.
+
+- **Ideas.** Thirty-one big meals (breakfasts, meals, shakes, snacks), each with a recipe. One big suggestion sits on top, with **Feed me another** to spin for a different one, from anything, the clean end or the dirty end of the scale below. Open one to stick boosters onto it and watch the total climb.
+- **Cook me something.** Pick a kind of meal, a mood, a time limit, clean or dirty, or type what you have (or pick nothing), and Claude writes a brand-new recipe around your tastes and goals. It opens like any other recipe, slider and portions included. **Save to your ideas** keeps it with the rest; the last few you cooked stay in your browser until then. It needs [your own Claude API key](#the-claude-key).
 - **Clean or dirty.** Every idea sits on a five-step scale from Filthy to Clean, with a line on why. It's a judgment call, like the calories, scored on protein per calorie, whole vs. processed food, added sugar, fiber and plants, and where the fat comes from. In each recipe, a slider makes it cleaner or dirtier: the ingredients and steps swap in place (changes highlighted) and the calories and protein follow. Sort Ideas cleanest or dirtiest first.
-- **Daily goals.** Set your daily calories, protein, carbs and fat (**Goals** in the header, or **Your tastes**). Every recipe then shows what share of your day it covers, and cards show the calorie share.
+- **Daily goals.** Set your daily calories, protein, carbs and fat on the **Tastes** screen. Every recipe then shows what share of your day it covers.
 - **Build a day.** A sample day of 3–6 meals at real times (from when you get up and go to bed), with portions picked so it adds up to your daily goals. It shows what each meal needs to average, a running total under each one, the whole day against your goals, and what stands out (like fat running high). **Shuffle** for another day, **Keep** meals first, **Swap** one, nudge portions, or lean cleaner or dirtier. It's for getting a feel for your goals, not tracking: the day is remembered in your browser only.
 - **Portion size.** Make any recipe ½×, 1×, 1½× or 2×: the ingredient amounts, calories, macros and share of your day all follow. Recipes written as a batch (like the freezer burritos) count portions instead.
-- **Make ahead.** Twenty ideas can be made in a batch: ❄️ freezes, 🥡 keeps in the fridge, or 🫙 packs into dry kits. The **Make ahead** filter shows just those. Each one's recipe has the batch to make, how long it keeps, how to reheat it, what to add fresh, and the calories in the whole batch.
+- **Make ahead.** Twenty ideas can be made in a batch: some freeze, some keep in the fridge, and some pack into dry kits. The **Make ahead** filter shows just those. Each one's recipe has the batch to make, how long it keeps, how to reheat it, what to add fresh, and the calories in the whole batch.
 - **Boosters.** Ten easy add-ons (peanut butter, whole milk, olive oil, butter…) with what each one adds.
-- **Your tastes.** Foods you never want, foods you love, and notes. Ideas and boosters that mention anything on the Never list are hidden, and new recipes are written to follow all of it.
-- **Swipe quiz.** About 30 food stickers to swipe right (love), left (never) or up (fine either way), then save in one go. Foods already in your tastes are skipped. Start it from **Your tastes**.
-- **Thumbs.** 👎 in any recipe hides it and asks why: quick reasons like *Too sweet* or *Too much work*, foods in it to add to Never, and an optional note. 👍 in a recipe offers the foods in it as one-tap Love picks. When a pattern shows up across your thumbs (the same reason twice, or a food in two ideas you turned down), **Your tastes** suggests it as a Note, Never or Love.
+- **Tastes.** Foods you never want, foods you love, and notes. Ideas and boosters that mention anything on the Never list are hidden, and new recipes are written to follow all of it.
+- **Swipe quiz.** About 30 food stickers to swipe right (love), left (never) or up (fine either way), then save in one go. Foods already in your tastes are skipped. Start it from **Tastes**.
+- **Yes or No.** A No on any recipe hides it and asks why: quick reasons like *Too sweet* or *Too much work*, foods in it to add to Never, and an optional note. A Yes offers the foods in it as one-tap Love picks. When a pattern shows up across your ratings (the same reason twice, or a food in two ideas you turned down), **Tastes** suggests it as a Note, Never or Love.
 - **Saved.** Videos, recipes and posts you've saved, with categories, notes, favorites and search. YouTube videos play in place; everything else opens in a new tab.
 
 Calories and macros (protein, carbs, fat) are rough estimates from typical ingredient values, and a test checks they add up.
@@ -23,7 +25,7 @@ Ideas for what to build next are in [`ROADMAP.md`](ROADMAP.md).
 
 ## Preferences
 
-[`public/data/preferences.json`](public/data/preferences.json) holds your tastes. Edit them from the **Your tastes** section (it saves the same way links do) or by hand. Each entry has a `kind` (`avoid`, `love` or `note`), a short `label`, and optionally a `detail` explaining it. `avoid` entries can list `terms`, the words that count as a match; otherwise the label is used. Matching is whole-word and catches plurals. `allow` lists phrases that are fine even though they contain a term, like `"lemon juice"` under Fruit. Thumbs on ideas are kept in the same file under `ratings`; a thumbs down can carry `reasons` and a `note`. Daily goals are under `goals` (`kcal`, `protein`, `carbs`, `fat`).
+[`public/data/preferences.json`](public/data/preferences.json) holds your tastes. Edit them on the **Tastes** screen (it saves the same way links do) or by hand. Each entry has a `kind` (`avoid`, `love` or `note`), a short `label`, and optionally a `detail` explaining it. `avoid` entries can list `terms`, the words that count as a match; otherwise the label is used. Matching is whole-word and catches plurals. `allow` lists phrases that are fine even though they contain a term, like `"lemon juice"` under Fruit. Thumbs on ideas are kept in the same file under `ratings`; a thumbs down can carry `reasons` and a `note`. Daily goals are under `goals` (`kcal`, `protein`, `carbs`, `fat`).
 
 `src/data/ideas.test.ts` checks every idea and booster against the Never list, so a recipe that breaks a preference fails the build.
 
@@ -40,6 +42,12 @@ Recipes you save go in [`public/data/recipes.json`](public/data/recipes.json) th
 Make an API key in the [Claude Console](https://platform.claude.com/keys/api-keys), add a few dollars of credit and set a monthly spend limit. It's billed separately from a Claude.ai plan. Paste the key when the site asks. It's stored in that browser's `localStorage` and sent only to `api.anthropic.com`; **Forget it** removes it from the browser.
 
 Pick who writes the recipes next to the button. Claude Opus 5.6 is the default; Sonnet 5.6 and Haiku 5.5 cost less. The price beside each is a guess, and the real cost shows under each recipe. If a safety check on Opus or Sonnet declines a request, Anthropic's API passes it to another Claude model. Opus 5.6 needs a Console organization with 30-day data retention.
+
+## The claude.ai copy
+
+The same site also runs as a private claude.ai artifact. There it needs no keys: your data is kept in the artifact, and recipes are written with your own Claude account. It keeps its own copy of your tastes, ratings, goals, links and recipes, so a change there doesn't show on the GitHub site, or the other way around. Videos open in a new tab, new links need a name typed in, and there's no bookmarklet or share sheet.
+
+`npm run build:artifact` builds it to `dist-artifact/`. Ask Claude Code to update the artifact with it.
 
 ## Saving links
 
@@ -71,6 +79,7 @@ npm run dev        # http://localhost:5173/
 npm test           # Vitest: recipes, link helpers, GitHub saving, the detail script
 npm run lint       # oxlint
 npm run build      # type-check and build to dist/
+npm run build:artifact   # the claude.ai copy, to dist-artifact/
 node scripts/enrich-links.mjs   # fetch details for links in links.json
 ```
 
@@ -84,8 +93,16 @@ The build uses relative paths (`base: './'`), so it works at any `https://<user>
 
 | Path | What it is |
 | --- | --- |
-| `src/App.tsx` | Page shell, header, dialogs, and paste/drop/`?add=` handling. |
-| `src/components/` | Hero, Cook me something, Ideas, Boosters, Tastes, Library, the swipe quiz and the dialogs. |
+| `src/App.tsx` | Picks the screen, holds what they share, the dialogs, and paste/drop/`?add=` handling. |
+| `src/components/*View.tsx` | One file per screen: Ideas, Idea (the recipe), Cook, Day, Boosters, Tastes, Saved. |
+| `src/components/` | The parts they use, plus the swipe quiz and the dialogs. |
+| `src/styles.css` | Colors, type, buttons, header and footer. Each screen's own CSS is in `src/styles/`. |
+| `src/lib/app.ts` | What every screen can reach: the data, `save`, `toast`, and opening the dialogs. |
+| `src/lib/route.ts`, `useRoute.ts` | Screen addresses, the move between screens, and scroll position on Back. |
+| `src/lib/browse.ts` | Filtering, sorting and picking ideas. |
+| `src/lib/bulk.ts` | Turns calories into how heavy the type is. |
+| `src/lib/host.ts` | Whether this is the GitHub site or the claude.ai copy. |
+| `src/lib/pantry.ts`, `sample.ts` | Data and recipe writing in the claude.ai copy. |
 | `src/stickers/shapes.ts` | Every sticker as simple shapes with named color roles. |
 | `src/stickers/Sticker.tsx` | Draws a sticker: white die-cut border, then ink outlines. |
 | `src/data/ideas.ts` | The meal ideas and boosters. Tested against your preferences. |

@@ -339,6 +339,14 @@ export const STICKERS = {
     e(100, 88, 62, 12, 'stew', {}, true),
     line('M48 142 H152', 'cream', 5, '2 14'),
   ],
+  heart: [
+    p('M100 180 C34 134 14 98 22 66 C30 30 74 22 100 58 C126 22 170 30 178 66 C186 98 166 134 100 180 Z', 'tomato'),
+    e(58, 68, 15, 9, 'white', { transform: 'rotate(-38 58 68)' }, true),
+  ],
+  bookmark: [
+    p('M54 16 H146 Q158 16 158 28 V184 L100 146 L42 184 V28 Q42 16 54 16 Z', 'milkBlue'),
+    p('M84 58 L130 86 L84 114 Z', 'white'),
+  ],
 } satisfies Record<string, Shape[]>
 
 export type StickerName = keyof typeof STICKERS

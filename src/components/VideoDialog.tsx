@@ -2,7 +2,7 @@ import { displayTitle, youtube, type Link } from '../lib/links'
 import { Modal } from './Modal'
 
 // Plays a saved YouTube video in place. Other sites open in a new tab instead.
-export function VideoDialog({ link, onClose }: { link: Link; onClose: () => void }) {
+export function VideoDialog({ link, onClose }: { link: Pick<Link, 'url' | 'title' | 'note'>; onClose: () => void }) {
   const yt = youtube(link.url)
   if (!yt) return null
   const title = displayTitle(link)
@@ -19,7 +19,7 @@ export function VideoDialog({ link, onClose }: { link: Link; onClose: () => void
       <div className="video-meta">
         <h2>{title}</h2>
         {link.note && <p>{link.note}</p>}
-        <a href={link.url} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+        <a className="text-btn" href={link.url} target="_blank" rel="noopener noreferrer">Open on YouTube</a>
       </div>
     </Modal>
   )

@@ -38,8 +38,8 @@ export function ConnectForm({ onConnected }: { onConnected: (token: string) => v
         <input type="password" autoComplete="off" spellCheck={false} placeholder="github_pat_…" value={value} onChange={(e) => setValue(e.target.value)} />
       </label>
       <p className="fine">The key is stored in this browser only. It never goes into the site or the repo.</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" className="btn btn-tomato" disabled={busy || !value.trim()}>{busy ? 'Checking…' : 'Connect'}</button>
+      {error && <p className="warn" role="alert">{error}</p>}
+      <button type="submit" className="btn btn-ink btn-big" disabled={busy || !value.trim()}>{busy ? 'Checking…' : 'Connect'}</button>
     </form>
   )
 }

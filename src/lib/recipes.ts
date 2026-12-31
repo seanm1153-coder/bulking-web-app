@@ -1,4 +1,4 @@
-import { BOOSTERS, IDEA_CATEGORIES, tweakIdea, type CleanScore, type Idea, type Tweak } from '../data/ideas'
+import { BOOSTERS, GROUNDS, groundFor, IDEA_CATEGORIES, tweakIdea, type CleanScore, type Idea, type Tweak } from '../data/ideas'
 import { STICKERS, type StickerName } from '../stickers/shapes'
 
 // Recipes from Cook me something that you kept, in public/data/recipes.json.
@@ -65,6 +65,7 @@ export function parseRecipe(raw: unknown): Idea | null {
   const idea: Idea = {
     slug, title, category, sticker,
     ...(Object.keys(palette).length ? { palette } : {}),
+    ground: GROUNDS.find((g) => g === raw.ground) ?? groundFor(slug, sticker),
     kcal, protein, carbs, fat,
     time: text(raw.time), blurb: text(raw.blurb), ingredients, steps,
     boost: realBoosters(texts(raw.boost)),
