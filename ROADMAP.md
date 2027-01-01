@@ -50,7 +50,7 @@ Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so 
 | 18 | **Daily goals** ✅ | Set daily calories and macros; recipes show their share of your day. | No |
 | 19 | **Portion size** ✅ | Make any recipe ½× to 2×, with ingredients, macros and share of day following. | No |
 | 20 | **Build a day** ✅ | A sample day of meals at real times that adds up to your goals: shuffle, keep, swap and resize meals to get a feel for how much to eat. | No |
-| 21 | **Learn** ✅ | How to bulk in eight lessons, with a calorie calculator, common traps, a 12-week plan and sources. | No |
+| 21 | **Learn** ✅ | How to bulk in nine lessons, with a calorie calculator, a kitchen that shows what you could eat right now, freezer cheat codes, common traps, a 12-week plan and sources. | No |
 
 ⭐ = top picks. ✅ = built. #1 is what the preferences are for and keeps the ideas growing. #5 makes saved links useful for cooking, not just bookmarking. #7 is the most fun, needs no setup and suits the stickers.
 

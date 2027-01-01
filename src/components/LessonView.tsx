@@ -4,17 +4,20 @@ import { sourcesOf, type Learned } from '../lib/learn'
 import { lessonHref, viewHref } from '../lib/route'
 import { Sticker } from '../stickers/Sticker'
 import { Icon } from './Icon'
+import { FreezerTool } from './FreezerTool'
+import { Kitchen, ReadyToEat, type SetStash } from './Kitchen'
 import { GymTool, PhasesTool, PilesTool, ProteinTool, ScaleTool } from './LessonTools'
 import { NumbersForm, NumbersResult } from './Numbers'
 import { Rich } from './Rich'
-import { Sorter } from './Sorter'
+import { FreezeSorter, Sorter } from './Sorter'
 import { FixList, Traps } from './Traps'
 import { WeighChart } from './WeighChart'
 
 export type SetLearned = (change: (l: Learned) => Learned) => void
 
 // One lesson: the gist on a flat color that stays put, and the detail beside
-// it. Your numbers and the traps put what you've filled in there instead.
+// it. Your numbers, the traps and the kitchen put what you've filled in there
+// instead.
 export function LessonView({ lesson, learned, setLearned }: { lesson: Lesson; learned: Learned; setLearned: SetLearned }) {
   const n = LESSONS.indexOf(lesson)
   const next = LESSONS[n + 1]
@@ -32,6 +35,7 @@ export function LessonView({ lesson, learned, setLearned }: { lesson: Lesson; le
   }, [id, setLearned])
 
   const setBody = (body: Learned['body']) => setLearned((l) => ({ ...l, body }))
+  const setStash: SetStash = (change) => setLearned((l) => ({ ...l, stash: change(l.stash) }))
   const setTrap = (trap: string, on: boolean) => setLearned((l) => ({ ...l, traps: [...l.traps.filter((t) => t !== trap), ...(on ? [trap] : [])] }))
 
   function show(block: Block, i: number) {
@@ -50,6 +54,14 @@ export function LessonView({ lesson, learned, setLearned }: { lesson: Lesson; le
           <div className="side-on-phone" data-ground={lesson.ground}><FixList picked={learned.traps} setTrap={setTrap} /></div>
         </div>
       )
+      case 'stash': return (
+        <div key={i}>
+          <Kitchen stash={learned.stash} setStash={setStash} />
+          <div className="side-on-phone" data-ground={lesson.ground}><ReadyToEat stash={learned.stash} setStash={setStash} /></div>
+        </div>
+      )
+      case 'proteins': return <FreezerTool key={i} />
+      case 'freezes': return <FreezeSorter key={i} />
       case 'piles': return <PilesTool key={i} />
       case 'protein': return <ProteinTool key={i} body={learned.body} />
       case 'sorter': return <Sorter key={i} />
@@ -68,6 +80,7 @@ export function LessonView({ lesson, learned, setLearned }: { lesson: Lesson; le
         <span className="lesson-big" data-food={`learn-${id}`}><Sticker name={lesson.sticker} tilt={-4} /></span>
         {id === 'numbers' && <div className="side-on-desktop"><NumbersResult body={learned.body} /></div>}
         {id === 'traps' && <div className="side-on-desktop"><FixList picked={learned.traps} setTrap={setTrap} /></div>}
+        {id === 'cheats' && <div className="side-on-desktop"><ReadyToEat stash={learned.stash} setStash={setStash} /></div>}
         {lesson.short.length > 0 && (
           <div className="in-short">
             <h2>In short</h2>

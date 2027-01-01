@@ -20,7 +20,9 @@
 
 .lessons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--line); }
 .lessons li { border-bottom: var(--line); }
-.lessons li:not(:nth-child(4n + 1)) { border-left: var(--line); }
+/* Four, then the wide one, then four more. */
+.lessons li { border-left: var(--line); }
+.lessons :is(li:first-child, .is-wide, .is-wide + li) { border-left: 0; }
 .lesson-tile { position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 430px; padding: 24px 22px 18px; overflow: clip; text-decoration: none; }
 .lesson-tile:focus-visible { outline-offset: -8px; border-radius: 16px; z-index: 1; }
 .lesson-title { font-size: clamp(27px, 2.35vw, 38px); font-weight: 1000; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
@@ -128,7 +130,7 @@
 .verdict h3 { font-size: 27px; }
 .verdict p { max-width: 60ch; font-size: 18px; text-wrap: pretty; }
 
-.sorter { justify-items: center; text-align: center; }
+.sorter { justify-items: center; overflow: clip; text-align: center; }
 .sorter-food { display: grid; place-items: center; align-content: center; gap: 0; min-height: 224px; }
 .sorter-food > b { font-size: 21px; font-weight: 850; }
 .sorter-grab { display: block; width: 188px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -227,8 +229,7 @@
 
 @media (max-width: 1180px) {
   .lessons { grid-template-columns: 1fr 1fr; }
-  .lessons li:not(:nth-child(4n + 1)) { border-left: 0; }
-  .lessons li:nth-child(even) { border-left: var(--line); }
+  .lessons li:is(:nth-child(3), .is-wide ~ :nth-child(even)) { border-left: 0; }
   .lesson-tile { min-height: 370px; }
   .option { grid-template-columns: 1fr; }
 }
@@ -253,7 +254,7 @@
 
   /* One to a row, with the sticker beside the words. */
   .lessons { grid-template-columns: minmax(0, 1fr); }
-  .lessons li:nth-child(even) { border-left: 0; }
+  .lessons li { border-left: 0; }
   .lesson-tile { display: grid; grid-template-columns: minmax(0, 1fr) 112px; grid-template-rows: auto auto 1fr; gap: 6px 14px; min-height: 0; padding: 18px 14px 18px var(--edge); }
   .lesson-title { font-size: 27px; }
   .lesson-blurb { font-size: 16px; }

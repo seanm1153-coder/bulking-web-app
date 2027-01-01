@@ -6,11 +6,11 @@ import type { Ground } from './ideas'
 // [links](target), where a target is a source below or a screen (#boosters).
 // It follows the Never list like the recipes do; learn.test.ts checks.
 
-export const LESSON_IDS = ['surplus', 'numbers', 'food', 'appetite', 'training', 'traps', 'progress', 'plan'] as const
+export const LESSON_IDS = ['surplus', 'numbers', 'food', 'appetite', 'cheats', 'training', 'traps', 'progress', 'plan'] as const
 export type LessonId = (typeof LESSON_IDS)[number]
 
-// The interactive parts, drawn by LessonTools.tsx.
-export type ToolId = 'numbers' | 'piles' | 'protein' | 'sorter' | 'gym' | 'traps' | 'chart' | 'scale' | 'phases'
+// The interactive parts, drawn by LessonView.tsx.
+export type ToolId = 'numbers' | 'piles' | 'protein' | 'sorter' | 'gym' | 'traps' | 'chart' | 'scale' | 'phases' | 'stash' | 'proteins' | 'freezes'
 
 export type Block = string | { list: string[] } | { tool: ToolId }
 
@@ -227,7 +227,7 @@ export const LESSONS: Lesson[] = [
             '**Protein and carbs first,** vegetables after.',
             '**Go easy on water right before you eat.** Drink with the meal and after it.',
             '**Season it properly.** Bland food is hard to finish. Hot sauce, garlic, salt and acid keep you going.',
-            '**Cook once, eat four times.** Bulks fail on the nights there’s nothing in the fridge. Keep a few freezer burritos for those.',
+            '**Cook once, eat four times.** Bulks fail on the nights there’s nothing in the fridge. [Cheat codes](#learn-cheats) is all about those nights.',
             '**Keep a floor.** On a bad day, have a shake and a peanut butter sandwich and call it saved.',
           ] },
         ],
@@ -237,6 +237,102 @@ export const LESSONS: Lesson[] = [
         body: [
           'Don’t jump from 2,000 calories to 3,000 overnight. Go up by 200 or 300, stay there a week, then go again. If milk is the problem, try lactose-free. If it’s bloating, check whether you added a lot of fiber at once.',
           'Pain, vomiting, or trouble that doesn’t settle in a couple of weeks is one for a doctor.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cheats',
+    title: 'Cheat codes',
+    blurb: 'How to always have food ready: a stocked freezer, five-minute meals and a lot of lazy shortcuts.',
+    ground: 'tomato',
+    sticker: 'fridge',
+    short: [],
+    sections: [
+      {
+        title: 'What could you eat right now?',
+        body: [
+          'If the hard part is having food around, you don’t need more willpower or better recipes. You need a kitchen where the lazy choice is already a big meal. Put in what you’ve usually got and see what it makes.',
+          { tool: 'stash' },
+          'You don’t need all of it. The same few things turn up in most of these meals, so buy those first and never run out of them.',
+        ],
+      },
+      {
+        title: 'Keep cooked protein in the freezer',
+        body: [
+          'Protein is the slow part of dinner. Rice, bread and cheese take care of themselves, but nobody wants to brown beef at 9 pm. So do it once, when you feel like it, and freeze it in bags.',
+          { tool: 'proteins' },
+          'You don’t have to give up a Sunday for this. **Cook one protein a week, and cook a lot of it.** Eat some that night and freeze the rest. In a month there are four kinds in there, and you never did any meal prep.',
+        ],
+      },
+      {
+        title: 'Freeze it so you’ll actually use it',
+        body: [
+          { list: [
+            '**One bag, one meal.** Freeze [meal-size portions](freezemeat). A 3 lb brick of beef is no help on a Tuesday.',
+            '**Freeze it flat.** Press the air out and lay the bag down. A thin sheet freezes fast, thaws fast and files like a book.',
+            '**Get it cold quickly.** Cooked food goes in the fridge or freezer [within two hours](cold), or one if it’s over 90°F out. Small, shallow portions can go in the fridge while they’re still hot.',
+            '**Write what it is and when.** Meat leftovers are at their best for [two or three months](keeps). After that they’re [still safe](thaw), just not as good.',
+            '**Heat it from frozen.** Most cooked food [doesn’t need thawing first](thaw). Tip it into a bowl with a splash of water, cover it, stir halfway, and get it [to 165°F](cold), steaming all the way through.',
+            '**Or move tomorrow’s bag tonight.** It takes about a day in the fridge. Never thaw it on the counter.',
+            '**Eat what you don’t freeze.** Cooked meat keeps for [three or four days](keeps) in the fridge.',
+          ] },
+          '**Rice has stricter rules.** The [UK’s food agency](rice) says to chill it within an hour, eat fridge rice within a day, and reheat it only once. So freeze your own the same hour and thaw it in the fridge. Or buy the pouches and skip all that.',
+        ],
+      },
+      {
+        title: 'What’s worth freezing',
+        body: [
+          { tool: 'freezes' },
+          'With most of the bad ones the trouble is [texture, not safety](nofreeze). Plain rice goes a bit soft too, but you won’t notice under chili. For whole meals that freeze well, make [beef and bean burritos](#idea-beef-bean-burritos), a [tray of ziti](#idea-baked-ziti) or a [pot of chili](#idea-beef-chili).',
+        ],
+      },
+      {
+        title: 'Cook less often',
+        body: [
+          { list: [
+            '**Double it every time.** Twice as much beef isn’t twice the work. Bag up the second half before you sit down, or you’ll eat it.',
+            '**Season it plain and change the sauce.** The same chicken is buffalo on Monday, gochujang on Wednesday and creamy pasta on Friday. You won’t get sick of it, and people [eat more when there’s variety](variety).',
+            '**Cook at second-to-last.** When you take out the second-to-last bag of something, that’s what you cook this week. The freezer never hits empty.',
+            '**Let the oven do it.** Two pans of chicken or meatballs is ten minutes of work and half an hour on the couch.',
+            '**Dice six onions at once.** They [freeze raw](onions), and then dinner starts with the annoying part done.',
+            '**Bag up shakes.** Oats and protein powder for five shakes in five bags. In the morning it’s one bag, milk and peanut butter.',
+            '**Order two dinners.** If you’re getting takeout anyway, get tomorrow’s as well. It’s the laziest meal prep there is.',
+          ] },
+        ],
+      },
+      {
+        title: 'Let the store do it',
+        body: [
+          'It costs more than doing it yourself and less than ordering in. Use it on any week you didn’t cook.',
+          { list: [
+            '**Rotisserie chicken.** Pull all the meat off while it’s warm. Eat half, freeze half.',
+            '**Frozen meatballs and ready-cooked bacon.** Somebody already did the greasy part.',
+            '**Microwave rice and canned beans.** That’s a burrito bowl with no pans.',
+            '**Chopped onions and peppers from the freezer aisle.** No knife, no board.',
+            '**Frozen pizza, upgraded.** Put a bag of your chicken and two handfuls of cheese on before it goes in. That adds about 480 calories and 49 g of protein.',
+          ] },
+        ],
+      },
+      {
+        title: 'Make it hard not to eat',
+        body: [
+          'Nearly all the research on how much people eat is about eating less. Read it backwards and it’s a list of cheats.',
+          { list: [
+            '**Keep it in reach.** People [eat less of a food that’s put farther away](near), though the evidence isn’t strong. So leave the nuts on your desk and the peanut butter out on the counter.',
+            '**Use the big bowl.** In [58 studies](portion) people ate more when the portion, the pack or the dish was bigger.',
+            '**Eat with people.** They [eat more with friends](social) than alone.',
+            '**Put something on.** People tend to [eat more when they’re distracted](distract). For once, dinner in front of the TV is a good idea.',
+            '**Decide before you’re hungry.** “If I get home after eight, I have a freezer burrito.” Plans worded like that have [helped people add healthy food](ifthen) to their diets.',
+            '**Hide some where you get stuck.** Nuts, jerky and protein bars last for weeks in a desk, a gym bag or a car. Keep anything with chocolate out of a hot one.',
+          ] },
+        ],
+      },
+      {
+        title: 'If you only do one thing',
+        body: [
+          'This week, buy bread, milk, oats, peanut butter and protein powder. That’s three big meals with no cooking, and a bad day is covered.',
+          'Then the next time you cook ground beef or chicken, cook 3 lb and freeze it in bags. That’s the whole trick. Everything else here is a bonus.',
         ],
       },
     ],
@@ -317,8 +413,8 @@ export const LESSONS: Lesson[] = [
   {
     id: 'traps',
     title: 'Traps and mistakes',
-    blurb: 'Twelve ways bulks go wrong, and what to do about each.',
-    ground: 'tomato',
+    blurb: 'Thirteen ways bulks go wrong, and what to do about each.',
+    ground: 'lilac',
     sticker: 'mousetrap',
     short: [],
     sections: [{ title: '', body: [{ tool: 'traps' }] }],
@@ -454,8 +550,14 @@ export const TRAPS: Trap[] = [
   {
     id: 'weekends', kind: 'food', title: 'Bulking only on good days',
     why: 'Five days 400 over and two days 1,000 under comes out to nothing. Busy days, travel and hungover Sundays quietly cancel the week.',
-    fix: 'Have a fallback that needs no cooking: a shake, a freezer burrito, peanut butter toast. A decent bad day beats a perfect good one.',
+    fix: 'Have [a fallback that needs no cooking](#learn-cheats): a shake, a freezer burrito, peanut butter toast. A decent bad day beats a perfect good one.',
     short: 'Keep a no-cook fallback ready for bad days.',
+  },
+  {
+    id: 'empty', kind: 'food', title: 'Nothing ready to eat',
+    why: 'It’s 8 pm, you’re hungry, and all you’ve got is raw chicken and good intentions. So dinner is cereal, or nothing. It isn’t laziness. There was just no easy option.',
+    fix: 'Keep cooked protein in the freezer and the makings of one five-minute meal. [Cheat codes](#learn-cheats) has the whole setup.',
+    short: 'Keep cooked protein in the freezer.',
   },
   {
     id: 'too-clean', kind: 'food', title: 'All chicken and broccoli',
@@ -546,6 +648,7 @@ export const DOCTOR: string[] = [
 export const BASICS: { text: string; lesson: LessonId }[] = [
   { text: 'Eat 300 to 500 calories a day more than you burn.', lesson: 'surplus' },
   { text: 'Get 0.7 to 1 g of protein per pound of body weight.', lesson: 'food' },
+  { text: 'Keep cooked food in the freezer, so there’s always something.', lesson: 'cheats' },
   { text: 'Lift three or four days a week, and keep beating your log.', lesson: 'training' },
   { text: 'Sleep seven hours or more.', lesson: 'training' },
   { text: 'Weigh in most mornings, average the week, adjust every two.', lesson: 'progress' },
@@ -576,10 +679,10 @@ export const SORT_FOODS: SortFood[] = [
   { id: 'nuts', name: 'Mixed nuts', kcal: 607, dense: true, sticker: 'nuts', because: 'A small handful is around 200 calories.' },
   { id: 'mushroom', name: 'Mushrooms', kcal: 22, dense: false, sticker: 'mushroom', because: 'Mostly water. Fry them in butter and it’s another story.' },
   { id: 'oil', name: 'Olive oil', kcal: 884, dense: true, sticker: 'oil', because: 'Nothing packs in more. A spoonful is 120.' },
-  { id: 'chicken', name: 'Chicken breast', kcal: 165, dense: false, sticker: 'drumstick', because: 'Great protein, but it fills you up fast.' },
   { id: 'pb', name: 'Peanut butter', kcal: 590, dense: true, sticker: 'pbJar', because: 'Two spoons is 190, and they’re gone in a bite.' },
-  { id: 'beans', name: 'Black beans', kcal: 132, dense: false, sticker: 'beans', because: 'All that fiber is good for you and very filling.' },
+  { id: 'chicken', name: 'Chicken breast', kcal: 165, dense: false, sticker: 'drumstick', because: 'Great protein, but it fills you up fast.' },
   { id: 'cheese', name: 'Cheddar', kcal: 403, dense: true, sticker: 'cheese', because: 'Melts into anything without adding bulk.' },
+  { id: 'beans', name: 'Black beans', kcal: 132, dense: false, sticker: 'beans', because: 'All that fiber is good for you and very filling.' },
   { id: 'tomato', name: 'Tomatoes', kcal: 18, dense: false, sticker: 'tomato', because: 'You’d need about 5 lb of them to reach 400 calories.' },
 ]
 
@@ -591,7 +694,7 @@ export const GYM_DAYS: { name: string; lifts: string[] }[] = [
 export const PHASES: { when: string; title: string; dos: string[] }[] = [
   { when: 'Before', title: 'Set up', dos: ['Work out [your numbers](#learn-numbers) and set them as your goals.', 'Weigh yourself for three mornings and measure your waist. Take a photo.', 'Pick a lifting plan and three days for it.', 'Choose four or five meals and [shop for them](#ideas).'] },
   { when: 'Weeks 1 and 2', title: 'Find your feet', dos: ['Go up by 200 or 300 calories, not all of it at once.', 'Start light enough in the gym that you leave wanting more.', 'Expect the scale to jump. Ignore it.'] },
-  { when: 'Weeks 3 and 4', title: 'First check', dos: ['Compare the two weekly averages.', 'Too slow? Add 200 a day. Too fast? Take 200 off. In range? Touch nothing.', 'Make a double batch of something for the freezer.'] },
+  { when: 'Weeks 3 and 4', title: 'First check', dos: ['Compare the two weekly averages.', 'Too slow? Add 200 a day. Too fast? Take 200 off. In range? Touch nothing.', 'Make a double batch of something [for the freezer](#learn-cheats).'] },
   { when: 'Weeks 5 to 8', title: 'Settle in', dos: ['Same food, same plan, heavier weights.', 'Add a set or two to anything that’s stalled.', 'If you’re sick of a meal, swap it before you start skipping it. [Cook](#cook) can write you a new one.'] },
   { when: 'Weeks 9 to 12', title: 'Keep pushing', dos: ['If everything feels heavy, take one easy week, then carry on.', 'You weigh more now, so run your numbers again.', 'Take the photo and the waist measurement and compare with the first.'] },
 ]
@@ -633,6 +736,19 @@ export const SOURCES = {
   parr: { by: 'Parr and others, 2014', what: 'Trial: 8 men drinking heavily after exercise', url: 'https://doi.org/10.1371/journal.pone.0088384' },
   weekends: { by: 'Orsama and others, 2014', what: 'Daily weigh-ins from 80 adults', url: 'https://doi.org/10.1159/000356147' },
   bickel: { by: 'Bickel and others, 2011', what: 'Trial: how little training keeps muscle, in 70 adults', url: 'https://doi.org/10.1249/mss.0b013e318207c15d' },
+  cold: { by: 'CDC', what: 'Preventing food poisoning: cooling, thawing and safe temperatures', url: 'https://www.cdc.gov/food-safety/prevention/index.html' },
+  keeps: { by: 'University of Nebraska–Lincoln', what: 'Home food storage chart', url: 'https://food.unl.edu/free-resource/food-storage/' },
+  thaw: { by: 'National Center for Home Food Preservation', what: 'Thawing and preparing frozen foods', url: 'https://nchfp.uga.edu/how/freeze/freeze-general-information/thawing-and-preparing-foods-for-serving/' },
+  nofreeze: { by: 'National Center for Home Food Preservation', what: 'Foods that do not freeze well', url: 'https://nchfp.uga.edu/how/freeze/freeze-general-information/foods-that-do-not-freeze-well/' },
+  freezemeat: { by: 'National Center for Home Food Preservation', what: 'Freezing meats', url: 'https://nchfp.uga.edu/how/freeze/meat-and-poultry-products/freezing-meats/' },
+  onions: { by: 'National Center for Home Food Preservation', what: 'Freezing onions', url: 'https://nchfp.uga.edu/how/freeze/vegetable/freezing-onions/' },
+  rice: { by: 'UK Food Standards Agency', what: 'Home food fact checker, including rice', url: 'https://www.gov.uk/government/publications/home-food-fact-checker/home-food-fact-checker' },
+  variety: { by: 'Embling and others, 2021', what: 'Pooled results of 30 studies on variety in a meal', url: 'https://doi.org/10.1093/ajcn/nqaa352' },
+  near: { by: 'Hollands and others, 2019', what: 'Cochrane review: moving food closer or farther away', url: 'https://doi.org/10.1002/14651858.CD012573.pub3' },
+  portion: { by: 'Hollands and others, 2015', what: 'Cochrane review: portion, package and tableware size', url: 'https://doi.org/10.1002/14651858.CD011045.pub2' },
+  social: { by: 'Ruddock and others, 2019', what: 'Review of 42 studies on eating with other people', url: 'https://doi.org/10.1093/ajcn/nqz155' },
+  distract: { by: 'Robinson and others, 2013', what: 'Review of 24 studies on attention and eating', url: 'https://doi.org/10.3945/ajcn.112.045245' },
+  ifthen: { by: 'Adriaanse and others, 2011', what: 'Review of 23 studies on if-then plans and diet', url: 'https://doi.org/10.1016/j.appet.2010.10.012' },
 } satisfies Record<string, Source>
 export type SourceId = keyof typeof SOURCES
 

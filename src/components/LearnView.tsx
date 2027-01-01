@@ -1,21 +1,26 @@
 import { BASICS, DOCTOR, LESSONS, type LessonId } from '../data/learn'
 import { nextUp, workOut, type Learned } from '../lib/learn'
 import { lessonHref } from '../lib/route'
+import { mealsFrom } from '../lib/stash'
 import { Sticker } from '../stickers/Sticker'
+import type { StickerName } from '../stickers/shapes'
 import { Icon } from './Icon'
 import { Myths } from './Myths'
 
-const TILTS = [-5, 4, -3, 6, 5, -4, 3, -6]
+const TILTS = [-5, 4, -3, 6, -4, 5, -4, 3, -6]
+const STOCK: StickerName[] = ['burrito', 'drumstick', 'bacon', 'loaf', 'meatballs']
 
 // The list of lessons, with the short version for anyone in a hurry.
 export function LearnView({ learned }: { learned: Learned }) {
-  const { read, traps, body } = learned
+  const { read, traps, body, stash } = learned
   const next = nextUp(read)
   const worked = workOut(body)
+  const meals = mealsFrom(stash).length
 
   // What a tile can say about you.
   const yours: Partial<Record<LessonId, string>> = {
     ...('numbers' in worked ? { numbers: `Yours: ${worked.numbers.kcal.toLocaleString('en-US')} a day` } : {}),
+    ...(meals ? { cheats: `${meals} ${meals === 1 ? 'meal' : 'meals'} ready in your kitchen` } : {}),
     ...(traps.length ? { traps: `${traps.length} to fix` } : {}),
   }
 
@@ -44,11 +49,12 @@ export function LearnView({ learned }: { learned: Learned }) {
 
       <ol className="lessons" aria-label="Lessons">
         {LESSONS.map((l, i) => (
-          <li key={l.id}>
+          <li key={l.id} className={l.id === 'cheats' ? 'is-wide' : ''}>
             <a className="lesson-tile" data-ground={l.ground} href={lessonHref(l.id)}>
               <span className="lesson-title">{l.title}</span>
               <span className="lesson-blurb">{l.blurb}</span>
               <span className="lesson-art" data-food={`learn-${l.id}`}><Sticker name={l.sticker} tilt={TILTS[i]} /></span>
+              {l.id === 'cheats' && <span className="lesson-stock">{STOCK.map((name, k) => <Sticker key={name} name={name} tilt={TILTS[k] * 2} />)}</span>}
               {(yours[l.id] || read.includes(l.id)) && (
                 <span className="lesson-note">
                   {read.includes(l.id) && <><Icon name="check" /><span className={yours[l.id] ? 'visually-hidden' : ''}>Read</span></>}

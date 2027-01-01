@@ -40,6 +40,8 @@ export const PALETTE = {
   iron: '#3B4252', grip: '#CFD7E0', dial: '#FFFFFF', needle: '#FF5A36', scaleTop: '#2B45E0', scalePad: '#8FA0F5',
   wood: '#E8B46A', wire: '#E3E8EE', month: '#FF5A36', day: '#E4E1DA', dayDone: '#5BC25A',
   casing: '#7C4DDB', screen: '#D9F5DE', key: '#FFFFFF', keyEquals: '#FFD447',
+  fridge: '#BFE6FF', fridgeDoor: '#9ED2F6', frost: '#FFFFFF', magnet: '#FFD447', magnet2: '#FF5A36', note: '#FFF6DE',
+  crumbSoft: '#FFF3D6', box: '#2B45E0',
 }
 
 export type Role = keyof typeof PALETTE
@@ -471,6 +473,49 @@ export const STICKERS = {
     r(54, 28, 92, 42, 9, 'screen'),
     line('M98 41 V58 M108 41 H118 V58 H108 Z M127 41 H137 V58 H127 Z', 'ink', 4),
     ...[0, 1, 2].flatMap((row) => [0, 1, 2].map((col) => r(54 + col * 33, 84 + row * 32, 26, 24, 7, row === 2 && col === 2 ? 'keyEquals' : 'key'))),
+  ],
+  // A fridge with the freezer on top, a snowflake on it and a list stuck to the door.
+  fridge: [
+    r(56, 180, 20, 14, 4, 'iron'), r(124, 180, 20, 14, 4, 'iron'),
+    r(38, 6, 124, 178, 20, 'fridge'),
+    p('M58 6 H142 Q162 6 162 26 V70 H38 V26 Q38 6 58 6 Z', 'fridgeDoor'),
+    r(140, 32, 9, 26, 4.5, 'grip'), r(140, 82, 9, 44, 4.5, 'grip'),
+    line('M82 20 V56 M66.5 29 L97.5 47 M97.5 29 L66.5 47', 'frost', 6),
+    r(58, 92, 50, 58, 5, 'note', { transform: 'rotate(-4 83 121)' }),
+    line('M68 112 H96 M69 124 H97 M70 136 H88', 'ink', 4, undefined, { transform: 'rotate(-4 83 121)' }),
+    c(82, 92, 8, 'magnet2'),
+    c(122, 148, 9, 'magnet'),
+  ],
+  meatballs: [
+    c(52, 138, 38, 'meatball'), c(148, 138, 38, 'meatball'), c(100, 72, 42, 'meatball'),
+    p('M62 62 C64 30 92 24 108 28 C132 30 142 48 138 66 Q130 84 122 70 Q112 58 106 78 Q98 96 88 76 Q76 62 62 62 Z', 'sauce'),
+    c(40, 126, 5, 'chicken', {}, true), c(60, 150, 5, 'chicken', {}, true), c(138, 128, 5, 'chicken', {}, true), c(160, 148, 5, 'chicken', {}, true), c(78, 94, 5, 'chicken', {}, true), c(122, 92, 5, 'chicken', {}, true),
+    p('M100 42 Q110 20 130 26 Q122 46 100 42 Z', 'basil'),
+  ],
+  // Sliced bread, seen from the cut end.
+  loaf: [
+    p('M70 168 V92 C50 88 52 42 92 42 H150 C188 42 190 88 172 92 V168 Z', 'bread'),
+    p('M50 172 V96 C30 92 32 46 72 46 H130 C168 46 170 92 152 96 V172 Z', 'bread'),
+    p('M28 178 V100 C8 96 10 50 50 50 H108 C146 50 148 96 130 100 V178 Z', 'bread'),
+    p('M42 164 V104 C26 98 28 66 54 66 H104 C130 66 132 98 116 104 V164 Z', 'crumbSoft'),
+  ],
+  tortillas: [
+    e(100, 150, 88, 30, 'bread'), e(100, 134, 88, 30, 'tortilla'), e(100, 118, 88, 30, 'bread'), e(100, 100, 88, 32, 'tortilla'),
+    e(66, 94, 12, 5, 'cakeLight', {}, true), e(116, 84, 10, 4, 'cakeLight', {}, true), e(138, 104, 13, 5, 'cakeLight', {}, true), e(92, 114, 11, 5, 'cakeLight', {}, true),
+  ],
+  pastaBox: [
+    r(50, 12, 100, 176, 10, 'box'),
+    r(66, 62, 68, 106, 30, 'pasta'),
+    line('M78 76 V154 M89 68 V162 M100 66 V164 M111 68 V162 M122 76 V154', 'cheeseHole', 4),
+    r(62, 26, 76, 22, 6, 'cream'),
+    line('M74 37 H126', 'ink', 5),
+  ],
+  sauceJar: [
+    r(46, 52, 108, 134, 26, 'sauce'),
+    r(54, 22, 92, 36, 9, 'butterSide'),
+    r(56, 88, 88, 66, 12, 'cream'),
+    c(100, 124, 20, 'tomato'),
+    p('M100 108 Q86 92 76 102 Q86 114 100 108 Q114 114 124 102 Q114 92 100 108 Z', 'leaf'),
   ],
 } satisfies Record<string, Shape[]>
 

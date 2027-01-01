@@ -1,4 +1,5 @@
-import { LESSON_IDS, LESSONS, SOURCES, TRAPS, type Block, type Lesson, type LessonId, type SourceId } from '../data/learn'
+import { LESSON_IDS, LESSONS, SOURCES, TRAPS, type Block, type Lesson, type LessonId, type SourceId, type ToolId } from '../data/learn'
+import { FREEZER_PROTEINS, STASH_IDS, type StashId } from '../data/stash'
 import type { Goals } from './preferences'
 
 // The math and the memory behind the Learn screen.
@@ -24,7 +25,12 @@ export function parseRich(text: string): Bit[] {
 export const plainText = (text: string) => parseRich(text).map((b) => b.text).join('')
 export const isSource = (to: string): to is SourceId => to in SOURCES
 
-const blockTexts = (b: Block): string[] => (typeof b === 'string' ? [b] : 'list' in b ? b.list : b.tool === 'traps' ? TRAPS.flatMap((t) => [t.why, t.fix]) : [])
+// What the tools with writing in them say.
+const TOOL_TEXTS: Partial<Record<ToolId, string[]>> = {
+  traps: TRAPS.flatMap((t) => [t.why, t.fix]),
+  proteins: FREEZER_PROTEINS.flatMap((f) => [f.cook, f.bag, f.heat, f.turns]),
+}
+const blockTexts = (b: Block): string[] => (typeof b === 'string' ? [b] : 'list' in b ? b.list : (TOOL_TEXTS[b.tool] ?? []))
 export const lessonTexts = (l: Lesson): string[] => l.sections.flatMap((s) => s.body.flatMap(blockTexts))
 
 // The sources a lesson links to, in the order they come up.
@@ -207,20 +213,22 @@ export interface Learned {
   read: LessonId[]
   traps: string[] // the ones you said were you
   body: Body
+  stash: StashId[] // what you usually have in
 }
 
-export const NEW: Learned = { read: [], traps: [], body: NOBODY }
+export const NEW: Learned = { read: [], traps: [], body: NOBODY, stash: [] }
 
 const pick = <T extends string>(from: readonly T[], value: unknown, or: T): T => from.find((x) => x === value) ?? or
 
 export function parseLearned(raw: unknown): Learned {
-  const saved = (raw && typeof raw === 'object' ? raw : {}) as { read?: unknown; traps?: unknown; body?: unknown }
+  const saved = (raw && typeof raw === 'object' ? raw : {}) as { read?: unknown; traps?: unknown; body?: unknown; stash?: unknown }
   const has = (list: unknown, id: string) => Array.isArray(list) && list.includes(id)
   const b = (saved.body && typeof saved.body === 'object' ? saved.body : {}) as Record<string, unknown>
   const text = (key: string) => (typeof b[key] === 'string' ? (b[key] as string).slice(0, 8) : '')
   return {
     read: LESSON_IDS.filter((id) => has(saved.read, id)),
     traps: TRAPS.map((t) => t.id).filter((id) => has(saved.traps, id)),
+    stash: STASH_IDS.filter((id) => has(saved.stash, id)),
     body: {
       units: pick(['us', 'metric'], b.units, 'us'),
       weight: text('weight'), feet: text('feet'), inches: text('inches'), cm: text('cm'), age: text('age'),

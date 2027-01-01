@@ -11,8 +11,8 @@ function restore(): Learned {
   }
 }
 
-// Which lessons you've read, the traps you ticked and the numbers you typed
-// in. Only ever kept in this browser.
+// Which lessons you've read, the traps you ticked, what's in your kitchen and
+// the numbers you typed in. Only ever kept in this browser.
 export function useLearned(before?: Learned) {
   const [learned, setLearned] = useState<Learned>(() => (before ? parseLearned(before) : restore()))
   useEffect(() => {

@@ -109,13 +109,15 @@ describe('amountFor', () => {
 
 describe('what’s remembered', () => {
   it('survives garbage', () => {
-    for (const bad of [null, 'x', 4, [], { read: 'all', traps: [1], body: 'me' }]) expect(parseLearned(bad)).toEqual(NEW)
+    for (const bad of [null, 'x', 4, [], { read: 'all', traps: [1], body: 'me', stash: 'milk' }]) expect(parseLearned(bad)).toEqual(NEW)
   })
 
   it('keeps what it knows and drops the rest', () => {
     const l = parseLearned({ read: ['food', 'juggling', 'surplus'], traps: ['guessing', 'nope'], body: { units: 'metric', weight: '80', active: 'very', age: 30 } })
     expect(l.read).toEqual(['surplus', 'food'])
     expect(l.traps).toEqual(['guessing'])
+    expect(l.stash).toEqual([]) // saved before there was a kitchen
+    expect(parseLearned({ stash: ['milk', 'gold', 'bread'] }).stash).toEqual(['bread', 'milk'])
     expect(l.body).toMatchObject({ units: 'metric', weight: '80', active: 'very', age: '' })
   })
 
