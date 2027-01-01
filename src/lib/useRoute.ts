@@ -5,7 +5,8 @@ import { parseRoute, type Route } from './route'
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The food whose sticker flies between a tile and its page. Anything that
-// shows an idea's sticker marks it with data-food={slug}.
+// shows an idea's sticker marks it with data-food={slug}, and a lesson's with
+// data-food="learn-<id>".
 function visibleFood(slug: string): HTMLElement | undefined {
   return [...document.querySelectorAll<HTMLElement>(`[data-food="${CSS.escape(slug)}"]`)].find((el) => {
     const box = el.getBoundingClientRect()
@@ -13,7 +14,7 @@ function visibleFood(slug: string): HTMLElement | undefined {
   })
 }
 
-const slugOf = (r: Route) => (r.view === 'idea' ? r.slug : null)
+const slugOf = (r: Route) => (r.view === 'idea' ? r.slug : r.view === 'lesson' ? `learn-${r.id}` : null)
 
 // Each history entry is stamped the first time it's seen, so coming back to
 // one can be told apart from opening something new.

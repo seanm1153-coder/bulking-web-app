@@ -33,6 +33,13 @@ export const PALETTE = {
   fry: '#FFD447', carton: '#FF5A36', noodle: '#E8B46A', noodleLine: '#B8642B', takeout: '#FFFFFF',
   dish: '#2B45E0',
   pot: '#2B45E0', potInside: '#1F2F9E', stew: '#FF8A3D',
+  tub: '#FFE2B0', tubLid: '#1B1A17', coffee: '#5B3A26', ice: '#BFE6FF',
+  grain: '#D9BE86', beanLight: '#8A5A55', husk: '#5BC25A', nacho: '#FFC94D', nachoSpot: '#E3973D',
+  crumb: '#FFE0A8', crisp: '#D98A3A', crispLight: '#F0B463', ring: '#E9A548', drip: '#C9813E', dripLight: '#E3A868',
+  cover: '#2B45E0', page: '#FFF6DE', label: '#FFD447', ribbon: '#FF5A36',
+  iron: '#3B4252', grip: '#CFD7E0', dial: '#FFFFFF', needle: '#FF5A36', scaleTop: '#2B45E0', scalePad: '#8FA0F5',
+  wood: '#E8B46A', wire: '#E3E8EE', month: '#FF5A36', day: '#E4E1DA', dayDone: '#5BC25A',
+  casing: '#7C4DDB', screen: '#D9F5DE', key: '#FFFFFF', keyEquals: '#FFD447',
 }
 
 export type Role = keyof typeof PALETTE
@@ -49,14 +56,14 @@ export interface Shape {
   flat?: boolean // no outline and no die-cut (highlights, small dots)
 }
 
-const r = (x: number, y: number, width: number, height: number, rx: number, fill: Role, extra: Attrs = {}): Shape =>
+export const r = (x: number, y: number, width: number, height: number, rx: number, fill: Role, extra: Attrs = {}): Shape =>
   ({ el: 'rect', a: { x, y, width, height, rx, ...extra }, fill })
-const c = (cx: number, cy: number, rad: number, fill: Role, extra: Attrs = {}, flat = false): Shape =>
+export const c = (cx: number, cy: number, rad: number, fill: Role, extra: Attrs = {}, flat = false): Shape =>
   ({ el: 'circle', a: { cx, cy, r: rad, ...extra }, fill, flat })
-const e = (cx: number, cy: number, rx: number, ry: number, fill: Role, extra: Attrs = {}, flat = false): Shape =>
+export const e = (cx: number, cy: number, rx: number, ry: number, fill: Role, extra: Attrs = {}, flat = false): Shape =>
   ({ el: 'ellipse', a: { cx, cy, rx, ry, ...extra }, fill, flat })
-const p = (d: string, fill: Role, extra: Attrs = {}): Shape => ({ el: 'path', a: { d, ...extra }, fill })
-const line = (d: string, color: Role, w = 5, dash?: string, extra: Attrs = {}): Shape =>
+export const p = (d: string, fill: Role, extra: Attrs = {}): Shape => ({ el: 'path', a: { d, ...extra }, fill })
+export const line = (d: string, color: Role, w = 5, dash?: string, extra: Attrs = {}): Shape =>
   ({ el: 'path', a: { d, ...extra }, line: color, w, dash })
 
 const sprinkle = (x: number, y: number, angle: number, fill: Role): Shape =>
@@ -64,7 +71,7 @@ const sprinkle = (x: number, y: number, angle: number, fill: Role): Shape =>
 const salt = (x: number, y: number): Shape =>
   ({ el: 'rect', a: { x: x - 3, y: y - 3, width: 6, height: 6, rx: 1, transform: `rotate(20 ${x} ${y})` }, fill: 'white', flat: true })
 
-const seeds = (y: number) => [
+export const seeds = (y: number) => [
   e(70, y + 14, 5, 3, 'seed', { transform: `rotate(-30 70 ${y + 14})` }),
   e(93, y, 5, 3, 'seed', { transform: `rotate(-10 93 ${y})` }),
   e(116, y, 5, 3, 'seed', { transform: `rotate(12 116 ${y})` }),
@@ -339,6 +346,73 @@ export const STICKERS = {
     e(100, 88, 62, 12, 'stew', {}, true),
     line('M48 142 H152', 'cream', 5, '2 14'),
   ],
+  // A tub of protein powder.
+  tub: [
+    r(38, 48, 124, 140, 18, 'tub'),
+    r(28, 18, 144, 38, 10, 'tubLid'),
+    r(38, 82, 124, 66, 0, 'cream'),
+    p('M108 90 L80 120 H98 L92 142 L122 110 H103 Z', 'corn'),
+    line('M48 30 V44 M68 30 V44 M88 30 V44 M108 30 V44 M128 30 V44 M150 30 V44', 'white', 3),
+  ],
+  cookie: [
+    e(100, 136, 84, 44, 'chocDark'),
+    e(100, 116, 78, 42, 'whip'),
+    e(100, 92, 84, 46, 'choc'),
+    line('M44 92 A56 28 0 1 1 156 92 A56 28 0 1 1 44 92', 'chocDark', 6, '3 13'),
+    e(100, 92, 26, 12, 'chocDark', {}, true),
+  ],
+  coffee: [
+    r(116, 2, 13, 96, 6.5, 'lid', { transform: 'rotate(14 122 50)' }),
+    p('M44 40 H156 L142 176 Q140 188 128 188 H72 Q60 188 58 176 Z', 'jar'),
+    p('M49 74 H151 L141 174 Q140 184 128 184 H72 Q60 184 59 174 Z', 'coffee'),
+    r(66, 60, 34, 34, 7, 'ice', { transform: 'rotate(-12 83 77)' }),
+    r(104, 66, 32, 32, 7, 'ice', { transform: 'rotate(16 120 82)' }),
+    line('M70 112 L75 160', 'white', 6),
+  ],
+  ice: [
+    r(78, 26, 88, 88, 16, 'ice', { transform: 'rotate(16 122 70)' }),
+    r(26, 84, 96, 96, 16, 'ice', { transform: 'rotate(-10 74 132)' }),
+    line('M46 116 L50 146 M46 112 L66 108', 'white', 8),
+    line('M112 44 L136 51', 'white', 8),
+  ],
+  riceMound: [
+    p('M12 158 C10 92 54 46 100 46 C146 46 190 92 188 158 Q146 178 100 178 Q54 178 12 158 Z', 'rice'),
+    ...[[62, 98, 30], [92, 74, -20], [128, 86, 40], [48, 136, -35], [84, 122, 15], [120, 126, -28], [152, 122, 24], [100, 154, -10], [70, 158, 34], [140, 154, -16]]
+      .map(([x, y, turn]) => e(x, y, 8, 4, 'grain', { transform: `rotate(${turn} ${x} ${y})` }, true)),
+  ],
+  // Taco beef: a heap of browned crumbles.
+  beef: [
+    c(46, 138, 28, 'meatball'), c(154, 138, 28, 'meatball'), c(100, 146, 34, 'patty'),
+    c(72, 100, 30, 'patty'), c(128, 98, 31, 'meatball'), c(100, 66, 27, 'patty'),
+    c(92, 58, 5, 'chicken', {}, true), c(62, 92, 5, 'chicken', {}, true), c(138, 90, 6, 'chicken', {}, true), c(38, 132, 5, 'chicken', {}, true), c(104, 138, 6, 'chicken', {}, true), c(160, 130, 5, 'chicken', {}, true),
+    c(110, 104, 4, 'chili', {}, true), c(80, 118, 4, 'chili', {}, true), c(130, 142, 4, 'chili', {}, true),
+  ],
+  beans: [
+    e(60, 76, 40, 26, 'beans', { transform: 'rotate(-24 60 76)' }),
+    e(142, 72, 40, 26, 'beans', { transform: 'rotate(32 142 72)' }),
+    e(58, 140, 40, 26, 'beans', { transform: 'rotate(18 58 140)' }),
+    e(136, 142, 42, 27, 'beans', { transform: 'rotate(-20 136 142)' }),
+    e(48, 70, 12, 6, 'beanLight', { transform: 'rotate(-24 48 70)' }, true), e(134, 60, 12, 6, 'beanLight', { transform: 'rotate(32 134 60)' }, true),
+    e(48, 130, 12, 6, 'beanLight', { transform: 'rotate(18 48 130)' }, true), e(124, 136, 12, 6, 'beanLight', { transform: 'rotate(-20 124 136)' }, true),
+  ],
+  corn: [
+    e(100, 90, 42, 82, 'corn', { transform: 'rotate(18 100 100)' }),
+    ...[-24, 0, 24].map((x) => line(`M${100 + x} ${30 + Math.abs(x) / 3} V150`, 'cheeseHole', 4, undefined, { transform: 'rotate(18 100 100)' })),
+    ...[48, 72, 96, 120].map((y) => line(`M62 ${y} H138`, 'cheeseHole', 4, undefined, { transform: 'rotate(18 100 100)' })),
+    p('M100 192 C52 180 42 128 56 92 C74 116 92 140 100 192 Z', 'husk', { transform: 'rotate(18 100 100)' }),
+    p('M100 192 C148 180 158 128 144 92 C126 116 108 140 100 192 Z', 'husk', { transform: 'rotate(18 100 100)' }),
+  ],
+  // A spoonful of something thick: yogurt, or queso with a yellow \`whip\`.
+  dollop: [
+    p('M22 146 C14 116 48 106 54 92 C50 66 86 62 104 22 C120 40 112 58 128 72 C146 84 142 98 152 106 C184 114 190 138 178 152 Q140 178 100 178 Q48 178 22 146 Z', 'whip'),
+    line('M66 98 C86 112 118 108 128 92', 'ink', 4),
+    line('M46 132 C78 152 132 148 154 126', 'ink', 4),
+  ],
+  nacho: [
+    p('M126 24 L188 130 Q132 156 74 142 Z', 'nachoSpot'),
+    p('M84 40 L150 164 Q82 188 14 162 Z', 'nacho'),
+    c(82, 92, 5, 'nachoSpot', {}, true), c(62, 130, 6, 'nachoSpot', {}, true), c(100, 126, 5, 'nachoSpot', {}, true), c(84, 156, 5, 'nachoSpot', {}, true), c(118, 156, 4, 'nachoSpot', {}, true), c(40, 154, 4, 'nachoSpot', {}, true),
+  ],
   heart: [
     p('M100 180 C34 134 14 98 22 66 C30 30 74 22 100 58 C126 22 170 30 178 66 C186 98 166 134 100 180 Z', 'tomato'),
     e(58, 68, 15, 9, 'white', { transform: 'rotate(-38 58 68)' }, true),
@@ -346,6 +420,57 @@ export const STICKERS = {
   bookmark: [
     p('M54 16 H146 Q158 16 158 28 V184 L100 146 L42 184 V28 Q42 16 54 16 Z', 'milkBlue'),
     p('M84 58 L130 86 L84 114 Z', 'white'),
+  ],
+  // For Learn.
+  book: [
+    p('M116 150 V198 L129 187 L142 198 V150 Z', 'ribbon'),
+    r(34, 14, 132, 168, 18, 'cover'),
+    p('M54 146 H166 V176 H54 Q40 176 40 161 Q40 146 54 146 Z', 'page'),
+    line('M60 161 H164', 'ink', 3),
+    line('M60 16 V144', 'ink', 4),
+    r(80, 42, 66, 58, 10, 'label'),
+    line('M94 62 H132 M94 80 H120', 'ink', 6),
+  ],
+  dumbbell: [
+    r(50, 86, 100, 28, 8, 'grip', { transform: 'rotate(-18 100 100)' }),
+    r(8, 68, 24, 64, 10, 'iron', { transform: 'rotate(-18 100 100)' }),
+    r(168, 68, 24, 64, 10, 'iron', { transform: 'rotate(-18 100 100)' }),
+    r(30, 44, 32, 112, 12, 'iron', { transform: 'rotate(-18 100 100)' }),
+    r(138, 44, 32, 112, 12, 'iron', { transform: 'rotate(-18 100 100)' }),
+    line('M41 62 V100 M149 62 V100', 'white', 5, undefined, { transform: 'rotate(-18 100 100)' }),
+  ],
+  scale: [
+    r(18, 26, 164, 152, 34, 'scaleTop'),
+    p('M46 98 A54 54 0 0 1 154 98 Q154 106 146 106 H54 Q46 106 46 98 Z', 'dial'),
+    line('M62 88 L70 91 M76 65 L82 72 M100 56 V65 M124 65 L118 72 M138 88 L130 91', 'ink', 4),
+    line('M100 97 L119 74', 'needle', 7),
+    c(100, 98, 6, 'ink', {}, true),
+    r(42, 122, 48, 40, 14, 'scalePad'),
+    r(110, 122, 48, 40, 14, 'scalePad'),
+  ],
+  mousetrap: [
+    r(10, 48, 180, 108, 14, 'wood'),
+    line('M96 66 H44 Q30 66 30 80 V124 Q30 138 44 138 H96', 'ink', 15),
+    line('M96 66 H44 Q30 66 30 80 V124 Q30 138 44 138 H96', 'wire', 6),
+    r(84, 56, 20, 92, 9, 'grip'),
+    line('M86 74 H102 M86 92 H102 M86 110 H102 M86 128 H102', 'ink', 4),
+    p('M116 108 L166 66 Q180 84 178 108 Z', 'cheese'),
+    p('M116 108 H178 V134 H116 Z', 'cheeseLight'),
+    c(160, 94, 6, 'cheeseHole', {}, true),
+    c(136, 121, 6, 'cheeseHole', {}, true),
+  ],
+  calendar: [
+    r(22, 34, 156, 148, 18, 'white'),
+    p('M40 34 H160 Q178 34 178 52 V80 H22 V52 Q22 34 40 34 Z', 'month'),
+    r(54, 16, 16, 36, 8, 'grip'),
+    r(130, 16, 16, 36, 8, 'grip'),
+    ...[0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((col): Shape => ({ el: 'rect', a: { x: 40 + col * 32, y: 94 + row * 27, width: 23, height: 19, rx: 5 }, fill: row * 4 + col < 5 ? 'dayDone' : 'day', flat: true }))),
+  ],
+  calculator: [
+    r(38, 10, 124, 180, 20, 'casing'),
+    r(54, 28, 92, 42, 9, 'screen'),
+    line('M98 41 V58 M108 41 H118 V58 H108 Z M127 41 H137 V58 H127 Z', 'ink', 4),
+    ...[0, 1, 2].flatMap((row) => [0, 1, 2].map((col) => r(54 + col * 33, 84 + row * 32, 26, 24, 7, row === 2 && col === 2 ? 'keyEquals' : 'key'))),
   ],
 } satisfies Record<string, Shape[]>
 

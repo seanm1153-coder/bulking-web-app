@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Bar, Logo } from './components/Bar'
 import { BoostersView } from './components/BoostersView'
+import { BuildView } from './components/BuildView'
 import { ClaudeKeyForm } from './components/ClaudeKeyForm'
 import { ConnectForm } from './components/ConnectForm'
 import { CookView } from './components/CookView'
@@ -9,6 +10,8 @@ import { GoalsDialog } from './components/GoalsDialog'
 import { IdeasView } from './components/IdeasView'
 import { IdeaView } from './components/IdeaView'
 import { KeepBar } from './components/KeepBar'
+import { LearnView } from './components/LearnView'
+import { LessonView } from './components/LessonView'
 import { LinkDialog } from './components/LinkDialog'
 import { Modal } from './components/Modal'
 import { SavedView } from './components/SavedView'
@@ -17,14 +20,19 @@ import { SwipeQuiz } from './components/SwipeQuiz'
 import { TastesView } from './components/TastesView'
 import { Toast, type ToastMessage } from './components/Toast'
 import { VideoDialog } from './components/VideoDialog'
+import { BUILDS } from './data/build'
 import { BOOSTERS, boosterText, IDEAS, ideaText, type BoosterId, type Ground, type Idea } from './data/ideas'
 import { AppContext, PLAIN, type AppApi, type Plate } from './lib/app'
 import { EVERYTHING, firstPick, randomIdea, type Browse, type Feed } from './lib/browse'
 import type { Kitchen } from './lib/cook'
 import { findUrl, normalizeUrl, type Link } from './lib/links'
+import { lessonOf } from './data/learn'
+import type { Learned } from './lib/learn'
 import { avoidedIn } from './lib/preferences'
 import { ideaHref, parseRoute, type Route } from './lib/route'
+import { useBuilding, type Building } from './lib/useBuilding'
 import { useCook } from './lib/useCook'
+import { useLearned } from './lib/useLearned'
 import { useLinks } from './lib/useLinks'
 import { usePreferences } from './lib/usePreferences'
 import { useRecipes } from './lib/useRecipes'
@@ -45,9 +53,9 @@ function sharedUrl(): string | null {
   return null
 }
 
-const TITLES: Record<Exclude<Route['view'], 'idea'>, string> = { ideas: 'Surplus', cook: 'Cook · Surplus', day: 'Build a day · Surplus', boosters: 'Boosters · Surplus', tastes: 'Tastes · Surplus', saved: 'Saved · Surplus' }
+const TITLES: Record<Exclude<Route['view'], 'idea' | 'lesson'>, string> = { ideas: 'Surplus', cook: 'Cook · Surplus', build: 'Build · Surplus', day: 'Build a day · Surplus', boosters: 'Boosters · Surplus', learn: 'Learn · Surplus', tastes: 'Tastes · Surplus', saved: 'Saved · Surplus' }
 
-const GROUND_OF: Record<Exclude<Route['view'], 'idea' | 'ideas'>, Ground> = { cook: 'lilac', day: 'sky', boosters: 'butter', tastes: 'pink', saved: 'cobalt' }
+const GROUND_OF: Record<Exclude<Route['view'], 'idea' | 'ideas' | 'build' | 'lesson'>, Ground> = { cook: 'lilac', day: 'sky', boosters: 'butter', learn: 'mint', tastes: 'pink', saved: 'cobalt' }
 
 type LinkForm = { url?: string; editing?: Link }
 
@@ -58,6 +66,8 @@ export interface Kept {
   feed: Feed
   pile: BoosterId[]
   plates: Record<string, Plate>
+  building: Building
+  learned: Learned
 }
 
 export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep?: (kept: Kept) => void }) {
@@ -102,8 +112,10 @@ export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep
   const [feed, setFeed] = useState<Feed>(before?.feed ?? 'any')
   const [pile, setPile] = useState<BoosterId[]>(before?.pile ?? [])
   const [plates, setPlates] = useState<Record<string, Plate>>(before?.plates ?? {})
+  const [building, setBuilding] = useBuilding(before?.building)
+  const [learned, setLearned] = useLearned(before?.learned)
   const setPlate = useCallback<AppApi['setPlate']>((slug, change) => setPlates((all) => ({ ...all, [slug]: { ...PLAIN, ...all[slug], ...change } })), [])
-  useEffect(() => keep?.({ filters, feed, pile, plates }), [keep, filters, feed, pile, plates])
+  useEffect(() => keep?.({ filters, feed, pile, plates, building, learned }), [keep, filters, feed, pile, plates, building, learned])
   const [pickSlug, setPickSlug] = useState<string | null>(null)
   const [luck] = useState(Math.random) // so the first pick stays put between renders
   const [hour] = useState(() => new Date().getHours())
@@ -196,7 +208,7 @@ export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep
   // A kept recipe can't be told from a wrong address until they've loaded.
   const waiting = route.view === 'idea' && !idea && recipes.status === 'loading'
   const lost = route.view === 'idea' && !idea && !waiting
-  const ground: Ground = idea?.ground ?? (route.view === 'idea' || route.view === 'ideas' ? pick?.ground ?? 'butter' : GROUND_OF[route.view])
+  const ground: Ground = idea?.ground ?? (route.view === 'idea' || route.view === 'ideas' ? pick?.ground ?? 'butter' : route.view === 'build' ? BUILDS[building.kind].ground : route.view === 'lesson' ? lessonOf(route.id).ground : GROUND_OF[route.view])
 
   // Cooks a new recipe, asking for a Claude key first if this copy of the
   // site needs one. It opens when it's done if you're still watching.
@@ -211,8 +223,8 @@ export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep
 
   // The title and, for screen readers, the focus follow the screen.
   const main = useRef<HTMLElement>(null)
-  const title = idea ? `${idea.title} · Surplus` : TITLES[route.view === 'idea' ? 'ideas' : route.view]
-  const place = route.view === 'idea' ? route.slug : route.view
+  const title = idea ? `${idea.title} · Surplus` : route.view === 'lesson' ? `${lessonOf(route.id).title} · Surplus` : TITLES[route.view === 'idea' ? 'ideas' : route.view]
+  const place = route.view === 'idea' ? route.slug : route.view === 'lesson' ? `learn-${route.id}` : route.view
   const wasAt = useRef(place)
   useEffect(() => { document.title = title }, [title])
   useEffect(() => { document.documentElement.dataset.ground = ground }, [ground])
@@ -257,8 +269,11 @@ export default function App({ kept: before, keep }: { kept?: Partial<Kept>; keep
         )}
         {waiting && <p className="day-wait">Finding that recipe…</p>}
         {route.view === 'cook' && <CookView cook={cook} kitchen={kitchen} tastes={prefList.length > 0 ? 'ready' : prefs.status} onCook={() => void cookUp()} onKey={() => setKeyFor('later')} />}
+        {route.view === 'build' && <BuildView building={building} setBuilding={setBuilding} />}
         {route.view === 'day' && <DayView />}
         {route.view === 'boosters' && <BoostersView pile={pile} setPile={setPile} />}
+        {route.view === 'learn' && <LearnView learned={learned} />}
+        {route.view === 'lesson' && <LessonView key={route.id} lesson={lessonOf(route.id)} learned={learned} setLearned={setLearned} />}
         {route.view === 'tastes' && <TastesView />}
         {route.view === 'saved' && <SavedView />}
       </main>

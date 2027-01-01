@@ -5,6 +5,7 @@ import { useApp } from '../lib/app'
 import { MACRO_NAMES, MACROS, type PrefKind, type Preference, type Rating } from '../lib/preferences'
 import { ideaHref } from '../lib/route'
 import { Sticker } from '../stickers/Sticker'
+import { IdeaSticker } from './IdeaSticker'
 import { Icon } from './Icon'
 import { Kcal } from './Kcal'
 
@@ -192,7 +193,7 @@ function RatedIdea({ rating: r }: { rating: Rating }) {
     <li className={up ? 'is-up' : 'is-down'}>
       <Icon name={up ? 'up' : 'down'} />
       <span className="visually-hidden">{up ? 'Thumbs up:' : 'Thumbs down:'}</span>
-      {idea && <Sticker name={idea.sticker} palette={idea.palette} />}
+      {idea && <IdeaSticker idea={idea} />}
       <span className="rated-name">{idea ? <a href={ideaHref(idea.slug)}>{r.title}</a> : r.title}{whyOf(r) && <small>{whyOf(r)}</small>}</span>
       <button type="button" className="round round-small" aria-label={`Clear rating for ${r.title}`} onClick={clear}><Icon name="close" /></button>
     </li>

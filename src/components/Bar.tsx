@@ -5,11 +5,14 @@ import { Sticker } from '../stickers/Sticker'
 import type { StickerName } from '../stickers/shapes'
 import { Icon } from './Icon'
 
-const VIEWS: { id: ViewId; label: string; sticker: StickerName }[] = [
+// `short` is for the phone tab bar, where eight have to fit.
+const VIEWS: { id: ViewId; label: string; short?: string; sticker: StickerName }[] = [
   { id: 'ideas', label: 'Ideas', sticker: 'burger' },
   { id: 'cook', label: 'Cook', sticker: 'pot' },
+  { id: 'build', label: 'Build', sticker: 'shake' },
   { id: 'day', label: 'Day', sticker: 'egg' },
-  { id: 'boosters', label: 'Boosters', sticker: 'pbJar' },
+  { id: 'boosters', label: 'Boosters', short: 'Boost', sticker: 'pbJar' },
+  { id: 'learn', label: 'Learn', sticker: 'book' },
   { id: 'tastes', label: 'Tastes', sticker: 'heart' },
   { id: 'saved', label: 'Saved', sticker: 'bookmark' },
 ]
@@ -31,7 +34,7 @@ export function Bar({ route, connected, onSave, onSetup }: {
   onSave: () => void
   onSetup: () => void
 }) {
-  const here: ViewId = route.view === 'idea' ? 'ideas' : route.view
+  const here: ViewId = route.view === 'idea' ? 'ideas' : route.view === 'lesson' ? 'learn' : route.view
   return (
     <header className="bar">
       <a className="bar-logo" href={viewHref('ideas')} aria-label="Surplus, home"><Logo /></a>
@@ -39,7 +42,7 @@ export function Bar({ route, connected, onSave, onSetup }: {
         {VIEWS.map((v) => (
           <a key={v.id} href={viewHref(v.id)} aria-current={here === v.id ? 'page' : undefined}>
             <Sticker name={v.sticker} />
-            <span className="nav-label" data-label={v.label}>{v.label}</span>
+            <span className="nav-label" data-label={v.label} data-short={v.short}>{v.short ? <><span className="nav-long">{v.label}</span><span className="nav-short">{v.short}</span></> : v.label}</span>
           </a>
         ))}
       </nav>

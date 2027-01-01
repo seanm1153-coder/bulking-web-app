@@ -1,7 +1,9 @@
 import { BOOSTERS, GROUNDS, groundFor, IDEA_CATEGORIES, tweakIdea, type CleanScore, type Idea, type Tweak } from '../data/ideas'
+import { BUILD_KINDS } from '../data/build'
 import { STICKERS, type StickerName } from '../stickers/shapes'
+import { realParts } from './build'
 
-// Recipes from Cook me something that you kept, in public/data/recipes.json.
+// Recipes from Cook me something and Build that you kept, in public/data/recipes.json.
 // They have the same shape as the written ones in src/data/ideas.ts and show
 // up everywhere those do. The newest is first.
 
@@ -72,6 +74,10 @@ export function parseRecipe(raw: unknown): Idea | null {
     ...(text(raw.added) ? { added: text(raw.added) } : {}),
     clean: { score: clean.score, why: text(clean.why) },
   }
+  const built = isObject(raw.built) ? raw.built : null
+  const kind = BUILD_KINDS.find((k) => k === built?.kind)
+  const things = kind ? realParts(kind, built?.things) : []
+  if (kind && things.length) idea.built = { kind, things }
   for (const side of ['cleaner', 'dirtier'] as const) {
     const list = clean[side]
     const notches = workingNotches(idea, side, Array.isArray(list) ? list.map(parseTweak) : [])

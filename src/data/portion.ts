@@ -27,7 +27,7 @@ const NOUNS: [string, string][] = [
   ['cup', 'cups'], ['scoop', 'scoops'], ['slice', 'slices'], ['strip', 'strips'], ['clove', 'cloves'],
   ['egg', 'eggs'], ['can', 'cans'], ['tortilla', 'tortillas'], ['bun', 'buns'], ['muffin', 'muffins'],
   ['potato', 'potatoes'], ['avocado', 'avocados'], ['onion', 'onions'], ['shallot', 'shallots'],
-  ['patty', 'patties'], ['cucumber', 'cucumbers'], ['stick', 'sticks'], ['pepper', 'peppers'], ['square', 'squares'],
+  ['patty', 'patties'], ['cucumber', 'cucumbers'], ['stick', 'sticks'], ['pepper', 'peppers'], ['square', 'squares'], ['fillet', 'fillets'],
 ]
 // Measures that don't change form, or that the amount belongs to rather than
 // a noun further on ("2 oz potato chips" mustn't become "potatoes").

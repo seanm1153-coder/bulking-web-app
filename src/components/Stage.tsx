@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { Booster, BoosterId, Idea } from '../data/ideas'
 import { Sticker } from '../stickers/Sticker'
+import { IdeaSticker } from './IdeaSticker'
 
 export interface Piece {
   key: number
@@ -50,7 +51,7 @@ export function Stage({ idea, pieces, boosters, onPeel }: {
 
   return (
     <div className="stage" ref={box}>
-      <span className="stage-food" data-food={idea.slug}><Sticker name={idea.sticker} palette={idea.palette} tilt={-5} /></span>
+      <span className={`stage-food${idea.built?.kind === 'burger' ? ' is-stack' : ''}`} data-food={idea.slug}><IdeaSticker idea={idea} tilt={-5} /></span>
       {pieces.map((p) => {
         const b = boosters.find((x) => x.id === p.id)
         if (!b) return null

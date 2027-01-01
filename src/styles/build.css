@@ -1,0 +1,163 @@
+/* ---------- Build: drag stickers into something ---------- */
+
+.build { display: grid; grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.24fr) minmax(0, 1.1fr); height: calc(100svh - var(--bar)); min-height: 640px; max-height: 1040px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+.build-side { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; padding: clamp(20px, 2.2vw, 34px) 0 32px var(--edge); }
+.build-kinds { margin-left: -12px; }
+.build-kinds .tab { font-size: 20px; }
+.build-total { display: flex; height: 1em; margin-top: 2px; font-size: clamp(84px, 9.4vw, 164px); }
+.build-total .kcal { margin-left: -0.03em; font-size: 1em; --widest: 120; }
+.build-total .kcal-u { font-size: 20px; }
+.build h1 { font-size: clamp(34px, 3.4vw, 56px); line-height: 1; }
+.build-facts { display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 18px; font-weight: 600; }
+.build-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.build .lead { max-width: 26ch; }
+
+.build-stage { position: relative; display: grid; place-items: end center; min-width: 0; min-height: 0; padding-bottom: clamp(14px, 2.4vh, 28px); }
+
+/* The blender and the bowl. Everything inside is placed by TumbleStage. */
+.vessel { position: relative; width: min(94%, calc((100svh - var(--bar)) * 0.76), 660px); aspect-ratio: 400 / 420; }
+.vessel > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vessel-back { z-index: 0; }
+.vessel .liquid { z-index: 1; }
+.bits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.vessel .liquid-front { z-index: 3; }
+.liquid path { transition: fill 700ms var(--out); }
+.liquid-front path { opacity: 0.45; }
+.liquid-line { fill: none; stroke: var(--ink); stroke-width: 5; }
+.vessel .vessel-front { z-index: 4; }
+.vessel .vessel-lid { z-index: 5; transform-origin: 50% 6%; }
+.bit { position: absolute; top: 0; left: 0; pointer-events: auto; touch-action: none; cursor: grab; will-change: transform; }
+.bit.is-held { cursor: grabbing; }
+/* Out of the jar, in front of everything. */
+.bits:has(.is-held) { z-index: 6; }
+.bit.is-held { z-index: 1; }
+.bit.is-held .sticker { filter: drop-shadow(0 12px 9px rgb(27 26 23 / 0.32)); transform: scale(1.08); }
+.bits-gone { z-index: 7; }
+.is-gone { pointer-events: none; }
+.is-finishing .bit, .is-done .bit { cursor: default; }
+
+.vessel-shake.is-finishing { animation: rattle 110ms linear infinite; }
+@keyframes rattle { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-3px, 2px) rotate(-0.7deg); } 50% { transform: translate(3px, -2px) rotate(0.5deg); } 75% { transform: translate(-2px, -2px) rotate(0.6deg); } }
+.vessel-bowl.is-finishing { animation: hop 620ms var(--out); }
+@keyframes hop { 30% { transform: translateY(-46px) rotate(-4deg); } 62% { transform: translateY(0) scale(1.05, 0.93); } 80% { transform: scale(0.98, 1.03); } }
+
+/* A carton tips up over the jar, pours, and goes. */
+.pour { position: absolute; z-index: 6; left: 7%; top: -21%; width: 27%; pointer-events: none; animation: pour 1150ms var(--out) both; }
+.pour.from-right { left: 66%; }
+.from-right { --way: -1; }
+.pour .sticker { transform: none; animation: tip 1150ms var(--out) both; }
+.stream { position: absolute; z-index: 2; left: 34.5%; top: -7%; width: 4.4%; height: var(--fall); border: solid var(--ink); border-width: 0 0.24em; border-radius: 0 0 99px 99px; background: var(--liquid); font-size: 17px; pointer-events: none; transform-origin: 50% 0; animation: stream 1150ms linear both; }
+.stream.from-right { left: 61%; }
+@keyframes pour { from { translate: calc(-40% * var(--way, 1)) -30%; opacity: 0; } 18%, 78% { translate: 0 0; opacity: 1; } to { translate: calc(-50% * var(--way, 1)) -40%; opacity: 0; } }
+@keyframes tip { from, 12% { rotate: 0deg; } 32%, 72% { rotate: calc(118deg * var(--way, 1)); } to { rotate: 0deg; } }
+@keyframes stream { from, 26% { scale: 1 0; } 40% { scale: 1 1; } 66% { scale: 1 1; opacity: 1; } 76%, to { scale: 0 1; opacity: 0; } }
+
+.build-made { display: block; align-self: center; width: min(92%, 74svh, 640px); }
+
+/* The burger. */
+.vessel-stack { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 0; padding-top: 12px; }
+.stack { position: relative; z-index: 1; flex: 1; pointer-events: none; width: min(84%, 500px); min-height: 0; transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgb(27 26 23 / 0.28)); }
+.layer { position: absolute; left: 50%; bottom: 0; transition: translate 380ms var(--slap), width 380ms var(--out), opacity 120ms; pointer-events: none; }
+button.layer { touch-action: none; cursor: grab; pointer-events: auto; }
+.layer .sticker { filter: none; }
+.is-done button.layer, .is-finishing button.layer { pointer-events: none; }
+.layer.is-up { opacity: 0; }
+.layer-in .sticker { animation: land 420ms var(--slap) both; }
+@keyframes land { from { translate: 0 -70px; scale: 1.05; opacity: 0; } 40% { opacity: 1; } 70% { translate: 0 0; scale: 1.04 0.86; } }
+.is-tall { animation: sway 3.2s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+.is-finishing .stack { animation: squash 620ms var(--out); }
+@keyframes squash { 40% { transform: scale(1, 1.03); } 58% { transform: scale(1.09, 0.84); } 78% { transform: scale(0.98, 1.03); } }
+.board { position: relative; flex: none; width: min(92%, 540px); margin-top: -3.6%; }
+
+/* The button that finishes it is part of what it's built in. */
+.build-finish { position: absolute; left: 50%; z-index: 5; translate: -50% -50%; background: var(--butter); font-size: 22px; font-weight: 900; font-stretch: 116%; }
+.build-finish:hover { translate: -50% calc(-50% - 3px); }
+.build-finish:active { translate: -50% calc(-50% + 1px); }
+.build-finish:disabled { translate: -50% -50%; opacity: 1; background: var(--paper); color: var(--soft); }
+.vessel-shake .build-finish { top: 85%; }
+.vessel-bowl .build-finish { top: 78%; }
+.board .build-finish { top: 50%; }
+
+/* The shelf. Drag off it sideways; on a phone, upward. */
+.build-shelf, .build-card { min-height: 0; border-left: var(--line); background: var(--paper); color: var(--ink); --focus: var(--cobalt); overflow-y: auto; }
+.build-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); align-content: start; gap: 4px; padding: 16px clamp(10px, 1.2vw, 20px) 20px; }
+.build-shelf li { position: relative; }
+.build-add { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; width: 100%; height: 100%; padding: 8px 4px 9px; border-radius: 18px; text-align: center; line-height: 1.12; touch-action: pan-y; cursor: grab; transition: background-color 140ms; }
+.build-add:hover { background: var(--wash); }
+.build-shelf .is-on .build-add { background: color-mix(in srgb, var(--ground) 45%, var(--paper)); }
+.build-add[aria-disabled="true"] { cursor: default; }
+.build-art { display: grid; place-items: center; width: 84px; height: 84px; }
+.build-add:hover .sticker { transform: rotate(calc(var(--tilt) * -1)) scale(1.12); }
+.build-add small { margin-top: 5px; font-size: 14.5px; font-weight: 650; }
+.build-add b { font-size: 17px; font-weight: 900; font-stretch: 108%; }
+.shelf-burger { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.shelf-burger .build-art { width: 116px; height: 62px; }
+.build-shelf .tray-less { top: 2px; left: 2px; }
+
+.build-card { display: grid; align-content: start; gap: 10px; padding: 26px clamp(20px, 2.2vw, 36px) 40px; animation: rise 420ms var(--out) both; -webkit-user-select: text; user-select: text; }
+.build-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 8px; font-size: 18px; }
+.build-lines { margin-bottom: 18px; border-top: var(--line); }
+.build-lines li { padding: 8px 0; border-bottom: 1.5px solid rgb(27 26 23 / 0.22); font-weight: 600; }
+.build-steps { display: grid; gap: 10px; margin-top: 4px; counter-reset: step; }
+.build-steps li { display: grid; grid-template-columns: 30px 1fr; counter-increment: step; text-wrap: pretty; }
+.build-steps li::before { content: counter(step); font-weight: 1000; font-stretch: 120%; }
+
+.carried { position: fixed; inset: 0 auto auto 0; z-index: 40; pointer-events: none; }
+.carried > div { translate: -50% -50%; }
+.carried .sticker { transform: rotate(var(--swing, 0deg)) scale(1.06); filter: drop-shadow(0 14px 10px rgb(27 26 23 / 0.3)); transition: transform 160ms var(--out); }
+
+@media (max-width: 1180px) {
+  .build { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) 268px; }
+  .build-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf-burger .build-art { width: 104px; }
+}
+@media (max-width: 820px) {
+  .build { display: flex; flex-direction: column; height: calc(100svh - var(--bar) - var(--tabs)); min-height: 480px; max-height: none; }
+  .build-side { gap: 6px; padding: 8px var(--edge) 0; }
+  .build-kinds .tab { min-height: 40px; padding: 6px 7px; font-size: 18px; }
+  .build-kinds { margin-left: -7px; }
+  .build-total { margin-top: 2px; font-size: clamp(54px, 17vw, 84px); }
+  .build-total .kcal-u { font-size: 15px; }
+  .build h1 { font-size: 27px; }
+  .build-facts { font-size: 15px; gap: 0 12px; }
+  .build .lead { max-width: none; font-size: 16px; }
+  .build:not(.is-done) .build-side > .text-btn { position: absolute; top: 14px; right: var(--edge); font-size: 15px; }
+  .build-stage { flex: 1; padding-bottom: 8px; container-type: size; }
+  .vessel { width: min(88cqw, 88cqh); }
+  .vessel-bowl { width: min(88cqw, 94cqh); }
+  .stack { width: min(76cqw, 420px); }
+  .board { width: min(84cqw, 420px); }
+  .build-finish { min-height: clamp(34px, 15cqh, 46px); padding: 4px 20px; font-size: clamp(16px, 6.5cqh, 18px); }
+  .board .build-finish { min-height: 36px; }
+  .build-finish::after { content: ''; position: absolute; inset: -8px -12px; }
+  .build-shelf { flex: none; display: flex; gap: 2px; padding: 8px 8px 6px; border: 0; border-top: var(--line); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .build-shelf li { flex: 0 0 82px; }
+  .shelf-burger li { flex-basis: 112px; }
+  .build-add { touch-action: pan-x; padding: 4px 2px 6px; }
+  .build-art { width: 58px; height: 58px; }
+  .shelf-burger .build-art { width: 98px; height: 58px; }
+  .build-add small { font-size: 12.5px; }
+  .build-add b { font-size: 15px; }
+  /* Finished: the recipe goes underneath and the page scrolls. */
+  .build.is-done { height: auto; }
+  .is-done .build-stage { flex: none; height: 46svh; }
+  .build-made { width: min(80cqw, 96cqh); }
+  .build-card { border: 0; border-top: var(--line); padding: 22px var(--edge) 36px; }
+  .build-btns .btn { min-height: 50px; padding-inline: 18px; font-size: 17px; }
+}
+/* A phone with the browser's own bars showing: everything but the building
+   gets smaller. */
+@media (max-width: 820px) and (max-height: 740px) {
+  .build { min-height: 420px; }
+  .build:not(.is-done) .build-side { gap: 2px; }
+  .build:not(.is-done) .build-total { font-size: 52px; }
+  .build:not(.is-done) h1 { font-size: 20px; }
+  .build-shelf { padding-block: 5px 3px; }
+  .build-art, .shelf-burger .build-art { height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pour, .stream { display: none; }
+  .is-tall { animation: none; }
+}

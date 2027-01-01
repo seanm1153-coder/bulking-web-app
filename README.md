@@ -4,16 +4,19 @@ A home base for eating more on purpose: big meal ideas, calorie boosters, your f
 
 ## What's on the site
 
-Six screens and a page for every recipe. The numbers put on weight: the more calories, the wider and heavier the type. Changes show up right away and save in the background, and most come with an **Undo**.
+Eight screens, and a page for every recipe and lesson. The numbers put on weight: the more calories, the wider and heavier the type. Changes show up right away and save in the background, and most come with an **Undo**.
 
 - **Ideas.** Thirty-one big meals (breakfasts, meals, shakes, snacks), each with a recipe. One big suggestion sits on top, with **Feed me another** to spin for a different one, from anything, the clean end or the dirty end of the scale below. Open one to stick boosters onto it and watch the total climb.
 - **Cook me something.** Pick a kind of meal, a mood, a time limit, clean or dirty, or type what you have (or pick nothing), and Claude writes a brand-new recipe around your tastes and goals. It opens like any other recipe, slider and portions included. **Save to your ideas** keeps it with the rest; the last few you cooked stay in your browser until then. It needs [your own Claude API key](#the-claude-key).
+- **Build.** Drag stickers into a blender, onto a burger or into a bowl. Milk pours, everything else tumbles in and floats, burger layers slot in wherever you drop them, and a big counter climbs while your creation gets a name. Drag things around or back out, or just tap to add and remove. Then blend or serve it for the full recipe, and **Save to your ideas** to keep it, drawn the way you built it. What you're building stays in your browser, so a reload doesn't lose it. No key needed to build, only to save.
 - **Clean or dirty.** Every idea sits on a five-step scale from Filthy to Clean, with a line on why. It's a judgment call, like the calories, scored on protein per calorie, whole vs. processed food, added sugar, fiber and plants, and where the fat comes from. In each recipe, a slider makes it cleaner or dirtier: the ingredients and steps swap in place (changes highlighted) and the calories and protein follow. Sort Ideas cleanest or dirtiest first.
 - **Daily goals.** Set your daily calories, protein, carbs and fat on the **Tastes** screen. Every recipe then shows what share of your day it covers.
 - **Build a day.** A sample day of 3–6 meals at real times (from when you get up and go to bed), with portions picked so it adds up to your daily goals. It shows what each meal needs to average, a running total under each one, the whole day against your goals, and what stands out (like fat running high). **Shuffle** for another day, **Keep** meals first, **Swap** one, nudge portions, or lean cleaner or dirtier. It's for getting a feel for your goals, not tracking: the day is remembered in your browser only.
 - **Portion size.** Make any recipe ½×, 1×, 1½× or 2×: the ingredient amounts, calories, macros and share of your day all follow. Recipes written as a batch (like the freezer burritos) count portions instead.
 - **Make ahead.** Twenty ideas can be made in a batch: some freeze, some keep in the fridge, and some pack into dry kits. The **Make ahead** filter shows just those. Each one's recipe has the batch to make, how long it keeps, how to reheat it, what to add fresh, and the calories in the whole batch.
 - **Boosters.** Ten easy add-ons (peanut butter, whole milk, olive oil, butter…) with what each one adds.
+- **Learn.** How to bulk, in eight lessons: how a surplus works, your numbers, what to eat, eating enough, training, twelve common traps, reading the scale, and a plan for the first 12 weeks. Lessons have things to play with: drag foods to the side they belong on, see what 300 extra calories looks like, or say what the scale is doing and hear what to change. Tick the traps that sound like you and they become a fix list. Claims from research link to the study, with all of them listed under **Where this comes from**.
+- **Your numbers.** In Learn, a calculator for your daily calories, protein and pace from your weight, height, age, sex and activity. One button makes them your daily goals. What you type stays in your browser; only the goals are saved. It's for adults, and a first guess rather than medical advice.
 - **Tastes.** Foods you never want, foods you love, and notes. Ideas and boosters that mention anything on the Never list are hidden, and new recipes are written to follow all of it.
 - **Swipe quiz.** About 30 food stickers to swipe right (love), left (never) or up (fine either way), then save in one go. Foods already in your tastes are skipped. Start it from **Tastes**.
 - **Yes or No.** A No on any recipe hides it and asks why: quick reasons like *Too sweet* or *Too much work*, foods in it to add to Never, and an optional note. A Yes offers the foods in it as one-tap Love picks. When a pattern shows up across your ratings (the same reason twice, or a food in two ideas you turned down), **Tastes** suggests it as a Note, Never or Love.
@@ -94,7 +97,7 @@ The build uses relative paths (`base: './'`), so it works at any `https://<user>
 | Path | What it is |
 | --- | --- |
 | `src/App.tsx` | Picks the screen, holds what they share, the dialogs, and paste/drop/`?add=` handling. |
-| `src/components/*View.tsx` | One file per screen: Ideas, Idea (the recipe), Cook, Day, Boosters, Tastes, Saved. |
+| `src/components/*View.tsx` | One file per screen: Ideas, Idea (the recipe), Cook, Build, Day, Boosters, Learn, Lesson, Tastes, Saved. |
 | `src/components/` | The parts they use, plus the swipe quiz and the dialogs. |
 | `src/styles.css` | Colors, type, buttons, header and footer. Each screen's own CSS is in `src/styles/`. |
 | `src/lib/app.ts` | What every screen can reach: the data, `save`, `toast`, and opening the dialogs. |
@@ -110,6 +113,12 @@ The build uses relative paths (`base: './'`), so it works at any `https://<user>
 | `src/data/hints.ts` | Suggestions for your tastes from patterns in your thumbs. |
 | `src/data/portion.ts` | Scales ingredient lines for a bigger or smaller portion. |
 | `src/data/day.ts` | Build a day: meal times, and picking ideas and portions that add up to the goals. |
+| `src/data/build.ts` | Build: everything on the three shelves, with amounts, numbers and steps. Tested against your preferences. |
+| `src/lib/build.ts` | Build: totals, names, the color of a shake, and turning a build into a recipe. |
+| `src/lib/tumble.ts`, `stack.ts`, `useCarry.ts` | How stickers fall and float, how burger layers stack, and carrying a sticker around. |
+| `src/stickers/layers.ts`, `vessels.ts` | Burger layers seen from the side, and the blender, bowl and board. |
+| `src/data/learn.ts` | Learn: every lesson, trap, myth and source. Tested against your preferences. |
+| `src/lib/learn.ts`, `useLearned.ts` | Learn: the calorie math, what the scale means, and what's been read (kept in the browser). |
 | `src/lib/links.ts` | Link types, categories, URL cleanup, YouTube and display helpers. |
 | `src/lib/github.ts` | Reading and committing data files through the GitHub API. |
 | `src/lib/useRepoFile.ts` | Loads and commits one data file; shares the access key. |

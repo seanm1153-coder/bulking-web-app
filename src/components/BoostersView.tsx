@@ -5,6 +5,7 @@ import { goodWith } from '../lib/browse'
 import { bulk, FULL_STACKED } from '../lib/bulk'
 import { ideaHref } from '../lib/route'
 import { Sticker } from '../stickers/Sticker'
+import { IdeaSticker } from './IdeaSticker'
 import { Icon } from './Icon'
 import { Kcal } from './Kcal'
 
@@ -67,7 +68,7 @@ export function BoostersView({ pile, setPile }: { pile: BoosterId[]; setPile: (p
               {matches.map((i) => (
                 <li key={i.slug}>
                   <a href={ideaHref(i.slug)} data-ground={i.ground} onClick={() => setPlate(i.slug, { pile: kept })}>
-                    <span className="pile-food" data-food={i.slug}><Sticker name={i.sticker} palette={i.palette} /></span>
+                    <span className="pile-food" data-food={i.slug}><IdeaSticker idea={i} /></span>
                     <span className="pile-name">{i.title}</span>
                     <Kcal value={i.kcal + kcal} full={FULL_STACKED} />
                   </a>

@@ -156,6 +156,7 @@ h2 { font-weight: 900; font-stretch: 118%; letter-spacing: -0.02em; font-size: 2
 /* Tabs and nav links: the one you're on is fat. The wide version is always
    laid out behind, so nothing shifts when it changes. */
 .nav-label { display: inline-grid; }
+.nav-short { display: none; }
 .nav-label::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 1000; font-stretch: 122%; }
 [aria-current="page"] > .nav-label, [aria-pressed="true"] > .nav-label { font-weight: 1000; font-stretch: 122%; }
 
@@ -212,7 +213,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .toast-host { position: fixed; inset: auto 0 calc(24px + var(--tabs) + env(safe-area-inset-bottom)); width: fit-content; max-width: calc(100vw - 32px); margin: 0 auto; padding: 0; border: 0; background: none; overflow: visible; }
 body:has(.keep-bar) .toast-host { margin-bottom: 84px; } /* clear of the save bar */
 .toast { display: flex; align-items: center; gap: 18px; padding: 14px 24px; border: 3px solid var(--ink); border-radius: 99px; background: var(--paper); box-shadow: 0 0 0 6px var(--paper), 0 14px 26px 4px rgb(27 26 23 / 0.35); color: var(--ink); font-size: 17px; font-weight: 650; line-height: 1.25; animation: slap 340ms var(--slap) both; }
-.toast button { font-weight: 850; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.toast button { flex: none; font-weight: 850; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 .drop-hint { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: var(--butter); pointer-events: none; }
 .drop-hint span { font-size: clamp(48px, 9vw, 140px); font-weight: 1000; font-stretch: 140%; letter-spacing: -0.03em; text-align: center; }
@@ -228,6 +229,10 @@ body.is-dropping .drop-hint { display: grid; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
 ::view-transition-group(food) { animation-duration: 420ms; animation-timing-function: var(--out); z-index: 2; }
 
+@media (max-width: 1180px) {
+  .btn-setup span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .btn-setup .icon { width: 24px; height: 24px; }
+}
 @media (max-width: 1080px) {
   .bar { gap: 10px; }
   .nav { gap: 0; }
@@ -240,14 +245,16 @@ body.is-dropping .drop-hint { display: grid; }
   :root { --bar: 58px; --tabs: calc(70px + env(safe-area-inset-bottom)); --widest: 128; }
   .bar { grid-template-columns: 1fr auto; gap: 8px; }
   .logo { font-size: 29px; }
-  .nav { position: fixed; inset: auto 0 0; z-index: 21; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom); border-top: var(--line); background: var(--paper); }
-  .nav a { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 0; border-radius: 0; font-size: 12.5px; }
+  .nav { position: fixed; inset: auto 0 0; z-index: 21; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; height: var(--tabs); padding: 0 4px env(safe-area-inset-bottom); border-top: var(--line); background: var(--paper); }
+  .nav a { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 4px 0; border-radius: 0; font-size: 12px; letter-spacing: -0.01em; }
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+  .nav-label[data-short]::after { content: attr(data-short); }
+  .nav-label::after, [aria-current="page"] > .nav-label { font-stretch: 108%; }
   .nav a:hover { background: none; }
   .nav .sticker { display: block; width: 34px; height: 34px; filter: none; }
   .nav a[aria-current] .sticker { transform: translateY(-7px) rotate(-8deg) scale(1.28); filter: drop-shadow(0 3px 2px rgb(27 26 23 / 0.3)); }
   .bar .btn { min-height: 42px; padding-inline: 14px; font-size: 16px; }
-  .btn-setup span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .btn-setup .icon { width: 24px; height: 24px; }
   .toast { border-radius: 26px; padding: 12px 20px; }
   .nothing { flex-direction: column; gap: 16px; text-align: center; }
   .nothing > div { justify-items: center; }
@@ -256,4 +263,12 @@ body.is-dropping .drop-hint { display: grid; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* The narrowest phones: eight tabs at 40px each. */
+@media (max-width: 350px) {
+  .logo { font-size: 25px; }
+  .bar .btn { padding-inline: 11px; font-size: 15px; }
+  .nav { padding-inline: 2px; }
+  .nav a { font-size: 10.5px; letter-spacing: -0.02em; }
 }

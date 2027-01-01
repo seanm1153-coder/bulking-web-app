@@ -9,6 +9,8 @@
 
 .stage { position: relative; flex: 1; min-height: 0; margin: clamp(-84px, -5.4vw, -40px) var(--edge) 14px; container-type: size; }
 .stage-food { position: absolute; inset: 0; display: block; width: min(96cqh, 78cqw); aspect-ratio: 1; margin: auto; }
+/* A burger is as wide at the top as at the bottom, so it stands clear of the numbers. */
+@media (min-width: 821px) { .stage-food.is-stack { translate: 23% 0; } }
 .piece { position: absolute; width: min(34cqh, 24cqw); translate: -50% -50%; touch-action: none; cursor: grab; animation: slap 380ms var(--slap) both; }
 .piece:active { cursor: grabbing; z-index: 2; }
 .piece:hover .sticker { transform: rotate(var(--tilt)) scale(1.1); filter: drop-shadow(0 12px 8px rgb(27 26 23 / 0.3)); }
@@ -35,7 +37,9 @@
 .idea-page { display: grid; align-content: start; gap: clamp(36px, 3.6vw, 52px); padding: 14px clamp(22px, 3.8vw, 64px) 72px; }
 .idea-nav { display: flex; justify-content: space-between; margin-inline: -12px; }
 .idea-head { margin-top: clamp(-12px, -1vw, 0px); }
-.idea-head h1 { font-size: clamp(42px, 4.7vw, 76px); }
+/* --word is the longest word, in letters: "cheeseburger" has to fit on a phone. */
+.idea-head { container-type: inline-size; }
+.idea-head h1 { font-size: min(clamp(42px, 4.7vw, 76px), calc(100cqw / (var(--word, 1) * 0.76))); }
 .idea-blurb { max-width: 46ch; margin-top: 20px; font-size: 21px; line-height: 1.38; font-weight: 500; text-wrap: pretty; }
 .idea-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 16px; font-size: 18px; }
 .idea-liked { display: inline-flex; align-items: center; gap: 6px; }

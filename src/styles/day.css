@@ -59,7 +59,7 @@
   .day-setup { gap: 16px; }
   .day-times { width: 100%; }
   .day-times .field { flex: 1; min-width: 0; }
-  .day-setup input { width: 100%; }
+  .day-setup input { width: 100%; min-width: 0; }
   .day-setup > .btn { width: 100%; min-height: 54px; }
   .day-sum .kcal { font-size: 23vw; }
 }

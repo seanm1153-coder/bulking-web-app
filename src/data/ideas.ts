@@ -126,6 +126,12 @@ export interface Ahead {
   fresh?: string[] // added when you eat it, not before
 }
 
+// What went into something from the Build screen, in order, by part id.
+export interface Built {
+  kind: 'shake' | 'burger' | 'bowl'
+  things: string[]
+}
+
 export interface Idea {
   slug: string
   title: string
@@ -146,6 +152,7 @@ export interface Idea {
   added?: string // YYYY-MM-DD, on recipes you kept from Cook me something
   clean: Clean
   ahead?: Ahead
+  built?: Built
 }
 
 export interface Booster {

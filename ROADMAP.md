@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so far: #1, #11, #12, #15, #17, #18, #19 and #20. Everything stays food-only, about ideas rather than tracking, and in the sticker style. New recipes always follow [`public/data/preferences.json`](public/data/preferences.json).
+Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so far: #1, #8, #9, #11, #12, #15, #17, #18, #19, #20 and #21. Everything is about ideas rather than tracking, and in the sticker style. It's all food, apart from the training and sleep basics in Learn. New recipes always follow [`public/data/preferences.json`](public/data/preferences.json).
 
 **Up next:** #5 and #7. The Claude API is set up in the site (see [below](#claude-api)).
 
@@ -27,8 +27,8 @@ Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so 
 | # | Idea | What it does | Claude API? |
 | --- | --- | --- | --- |
 | 7 | **Meal slot machine** ⭐ | Three spinning sticker reels (a protein, a carb, a sauce). Pull the lever and get a combo with a total. | No |
-| 8 | **Build-a-shake** | Drag ingredient stickers into a blender; a big counter climbs and it names your creation ("The 1,400 Brick"). | No |
-| 9 | **What 1,000 calories looks like** | Side-by-side sticker piles, like one slice of pizza next to a mountain of broccoli. Shows why some foods make bulking easier. | No |
+| 8 | **Build-a-shake** ✅ | Drag ingredient stickers into a blender; a big counter climbs and it names your creation ("Chocolate peanut butter brick"). Burgers and bowls too, and what you make can be saved as a recipe. | No |
+| 9 | **What 1,000 calories looks like** ✅ | In Learn: sticker piles for 300, 500 and 1,000 extra calories, and a game of dragging foods to the side that packs it in or the side that fills you up. | No |
 | 10 | **Sticker book** | Mark a recipe "made it" and its sticker gets stuck into a scrapbook page. Collecting, not logging. | No |
 
 ### Building your tastes faster
@@ -50,6 +50,7 @@ Ideas for what Surplus could do next, from a brainstorm on 2026-10-11. Built so 
 | 18 | **Daily goals** ✅ | Set daily calories and macros; recipes show their share of your day. | No |
 | 19 | **Portion size** ✅ | Make any recipe ½× to 2×, with ingredients, macros and share of day following. | No |
 | 20 | **Build a day** ✅ | A sample day of meals at real times that adds up to your goals: shuffle, keep, swap and resize meals to get a feel for how much to eat. | No |
+| 21 | **Learn** ✅ | How to bulk in eight lessons, with a calorie calculator, common traps, a 12-week plan and sources. | No |
 
 ⭐ = top picks. ✅ = built. #1 is what the preferences are for and keeps the ideas growing. #5 makes saved links useful for cooking, not just bookmarking. #7 is the most fun, needs no setup and suits the stickers.
 

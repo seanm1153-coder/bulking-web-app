@@ -8,6 +8,7 @@ import { MACROS, type Goals } from '../lib/preferences'
 import { ideaHref } from '../lib/route'
 import { Sticker } from '../stickers/Sticker'
 import { DayBars } from './DayBars'
+import { IdeaSticker } from './IdeaSticker'
 import { Icon } from './Icon'
 import { Kcal } from './Kcal'
 
@@ -177,7 +178,7 @@ export function DayView() {
                   {idea ? (
                     <>
                       <a className="meal-food" href={ideaHref(idea.slug)} tabIndex={-1} aria-hidden="true" data-food={idea.slug} onClick={() => setPlate(idea.slug, { portion: s.portion })}>
-                        <Sticker key={idea.slug} name={idea.sticker} palette={idea.palette} tilt={TILTS[i % TILTS.length]} className="slap" />
+                        <IdeaSticker key={idea.slug} idea={idea} tilt={TILTS[i % TILTS.length]} className="slap" />
                       </a>
                       <div className="meal-text">
                         <Kcal value={kcal} />

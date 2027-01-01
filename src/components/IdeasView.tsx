@@ -5,6 +5,7 @@ import { browse, EVERYTHING, feedPool, QUICK_MINUTES, randomIdea, SORTS, type Br
 import { ideaHref, viewHref } from '../lib/route'
 import { calm } from '../lib/useRoute'
 import { Sticker } from '../stickers/Sticker'
+import { IdeaSticker } from './IdeaSticker'
 import { Icon } from './Icon'
 import { IdeaTiles } from './IdeaTiles'
 import { Kcal } from './Kcal'
@@ -121,7 +122,7 @@ function Featured({ idea, ideas, onPick, feed, setFeed }: { idea: Idea | null; i
         <div className="reel-strip" style={{ '--steps': foods.length - 1, animationDuration: `${SPIN_MS}ms` } as CSSProperties}>
           {[...foods].reverse().map((food, i) => (
             <a key={`${food.slug}-${foods.length - i}`} className="reel-food" href={ideaHref(food.slug)} tabIndex={-1} {...(reel ? {} : { 'data-food': food.slug })}>
-              <Sticker name={food.sticker} palette={food.palette} tilt={-6} />
+              <IdeaSticker idea={food} tilt={-6} />
             </a>
           ))}
         </div>

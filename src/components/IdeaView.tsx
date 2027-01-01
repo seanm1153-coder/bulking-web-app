@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { ideaText, KEEPS, tweakIdea, type Ahead, type BoosterId, type Idea, type Line } from '../data/ideas'
 import { formatAmount, portionLabel, PORTIONS, scaleLine } from '../data/portion'
 import { MAX_EACH, useApp, type Plate } from '../lib/app'
+import { BUILT } from '../lib/build'
 import { FULL_STACKED } from '../lib/bulk'
 import { avoidedIn, MACROS, type Macro } from '../lib/preferences'
 import { viewHref } from '../lib/route'
@@ -119,13 +120,13 @@ export function IdeaView({ idea, plate, onAnother, canRate = true, footer }: {
           </nav>
 
           <header className="idea-head">
-            <h1>{idea.title}</h1>
+            <h1 style={{ '--word': Math.max(...idea.title.split(/[\s-]+/).map((w) => w.length)) } as CSSProperties}>{idea.title}</h1>
             <p className="idea-blurb">{idea.blurb}</p>
             <p className="idea-facts">
               <b>{idea.time}</b>
               <Clean score={tweaked.score} />
               {idea.ahead && <b>{KEEPS[idea.ahead.keeps].label}</b>}
-              {(kept.has(idea.slug) || !canRate) && <b>Cooked for you</b>}
+              {(kept.has(idea.slug) || !canRate) && <b>{idea.slug.startsWith(BUILT) ? 'Built by you' : 'Cooked for you'}</b>}
               {liked.has(idea.slug) && <b className="idea-liked"><Icon name="heart" fill />Liked</b>}
             </p>
             {never.length > 0 && <p className="warn">This one has something on your Never list: {never.map((p) => p.label.toLowerCase()).join(', ')}.</p>}

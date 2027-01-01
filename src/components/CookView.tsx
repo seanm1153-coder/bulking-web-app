@@ -9,6 +9,7 @@ import { ideaHref } from '../lib/route'
 import type { CookApi } from '../lib/useCook'
 import type { LoadStatus } from '../lib/useRepoFile'
 import { Sticker } from '../stickers/Sticker'
+import { IdeaSticker } from './IdeaSticker'
 import { IdeaTiles } from './IdeaTiles'
 import { Kcal } from './Kcal'
 
@@ -116,7 +117,7 @@ export function CookView({ cook, kitchen, tastes, onCook, onKey }: {
               {latest ? (
                 <div className="cook-done">
                   <Kcal value={latest.kcal} full={FULL_STACKED} />
-                  <a className="cook-food" href={ideaHref(latest.slug)} tabIndex={-1} aria-hidden="true" data-food={latest.slug}><Sticker name={latest.sticker} palette={latest.palette} tilt={-5} className="slap" /></a>
+                  <a className="cook-food" href={ideaHref(latest.slug)} tabIndex={-1} aria-hidden="true" data-food={latest.slug}><IdeaSticker idea={latest} tilt={-5} className="slap" /></a>
                   <h2>{latest.title}</h2>
                   <p>{latest.blurb}</p>
                   <p className="cook-facts"><span><b>{latest.protein} g</b> protein</span> <b>{latest.time}</b>{kept.has(latest.slug) && <b>In your ideas</b>}</p>
